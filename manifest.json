@@ -1,17 +1,16 @@
 {
-  "name": "SIGMA — Sistema Integrado de Gestão e Manutenção de Instalações",
+  "name": "SIGMA - Gestão e Manutenção de Instalações",
   "short_name": "SIGMA",
-  "description": "Sistema Integrado de Gestão e Manutenção de Instalações para Comando Policial",
+  "description": "Sistema Integrado de Gestão e Manutenção de Instalações - Comando-Geral / CCS",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F4F6F9",
-  "theme_color": "#1B4D3E",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0f2922",
   "icons": [
     {
       "src": "./icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#1B4D3E"/>
-  <path d="M256 76L106 136V250C106 350 170 426 256 452C342 426 406 350 406 250V136L256 76Z" fill="#143D30" stroke="#D49A2A" stroke-width="18"/>
-  <text x="256" y="315" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="180" fill="#ffffff" text-anchor="middle">Σ</text>
+  <rect width="512" height="512" rx="112" fill="#0f2922"/>
+  <path d="M156 144h200v48H224l72 64-72 64h132v48H156v-44l82-68-82-68v-44z" fill="#34d399"/>
+  <circle cx="384" cy="144" r="24" fill="#fbbf24"/>
 </svg>
