@@ -3,1177 +3,1836 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGMA — Sistema Integrado de Gestão e Manutenção</title>
+  <title>SIGMA — Sistema Integrado de Gestão e Manutenção de Instalações</title>
+  <meta name="theme-color" content="#1B4D3E" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#143D30',
+              primary: '#1B4D3E',
+              medium: '#236350',
+              light: '#E8F3EE',
+              tint: '#F2F8F5',
+              gold: '#D49A2A',
+              amber: '#E58A1E'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg-app: #f3f5f7;
-      --bg-sidebar: #ffffff;
-      --bg-card: #ffffff;
-      --primary: #14533c;
-      --primary-hover: #0f3f2e;
-      --primary-soft: #e6f2ed;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --warning: #d97706;
-      --warning-soft: #fffbeb;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.12);
-      --radius: 12px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
-
     body {
-      background: var(--bg-app);
-      color: var(--text-main);
-      display: flex;
-      min-height: 100vh;
+      background-color: #F4F6F9;
+      color: #1E293B;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .pin-pulse::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      background: inherit;
+      animation: pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+      z-index: -1;
+    }
+    .hero-card-gold {
+      background: linear-gradient(135deg, #D9A136 0%, #C68B22 100%);
+    }
+    .hero-card-orange {
+      background: linear-gradient(135deg, #E88E25 0%, #D47614 100%);
+    }
+    .hero-card-green {
+      background: linear-gradient(135deg, #1E5645 0%, #164235 100%);
     }
-
-    /* Sidebar */
-    .sidebar {
-      width: 270px;
-      background: var(--bg-sidebar);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 20px 16px;
-      flex-shrink: 0;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 16px;
-    }
-
-    .brand-info h1 {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .brand-info p {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .user-box {
-      margin: 16px 0;
-      padding: 12px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-
-    .user-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .user-meta strong {
-      display: block;
-      font-size: 12px;
-    }
-
-    .user-meta span {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .role-select-label {
-      display: block;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    select.role-switcher {
-      width: 100%;
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .nav {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 8px;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.15s;
-    }
-
-    .nav-item:hover {
-      background: #f1f5f9;
-      color: var(--text-main);
-    }
-
-    .nav-item.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    /* Main Content */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .topbar {
-      height: 64px;
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      padding: 0 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .search-input {
-      width: 360px;
-      max-width: 100%;
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      font-size: 13px;
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 12px;
-    }
-
-    .badge-alert {
-      background: #fef3c7;
-      color: #92400e;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 11px;
-    }
-
-    .content {
-      padding: 28px 32px;
-      max-width: 1280px;
-      width: 100%;
-    }
-
-    .breadcrumb {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .page-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-    }
-
-    .page-header h2 {
-      font-size: 22px;
-      font-weight: 700;
-    }
-
-    .page-header p {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .btn {
-      padding: 9px 16px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: 0.15s;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: #fff;
-      border-color: var(--border);
-      color: var(--text-main);
-    }
-
-    .btn-secondary:hover {
-      background: #f8fafc;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .btn-danger:hover {
-      background: #b91c1c;
-    }
-
-    .btn-warning {
-      background: var(--warning);
-      color: #fff;
-    }
-
-    .btn-warning:hover {
-      background: #b45309;
-    }
-
-    /* Team Grid */
-    .team-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 16px;
-    }
-
-    .tech-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .tech-card:hover {
-      border-color: #cbd5e1;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-    }
-
-    .tech-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
-    }
-
-    .tech-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .tech-role-tag {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
-
-    .tech-name {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 2px;
-    }
-
-    .tech-specialty {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .task-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #f1f5f9;
-      color: #475569;
-    }
-
-    .task-pill.has-active {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .card-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .icon-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text-muted);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      transition: all 0.15s;
-    }
-
-    .icon-btn:hover {
-      background: #f1f5f9;
-      color: var(--text-main);
-    }
-
-    .icon-btn.delete:hover {
-      background: var(--danger-soft);
-      border-color: #fecaca;
-      color: var(--danger);
-    }
-
-    /* Tasks Section */
-    .tasks-table-wrap {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    th, td {
-      padding: 12px 16px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      background: #f8fafc;
-      font-size: 11px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .status-badge {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .status-em-curso { background: #dbeafe; color: #1e40af; }
-    .status-pendente { background: #fef3c7; color: #92400e; }
-    .status-concluida { background: #dcfce7; color: #166534; }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 1000;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background: #fff;
-      border-radius: 14px;
-      width: 100%;
-      max-width: 500px;
-      box-shadow: var(--shadow-md);
-      overflow: hidden;
-      animation: popIn 0.16s ease-out;
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.96); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .modal-header {
-      padding: 18px 22px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-header h3 {
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .modal-header.danger-header {
-      background: var(--danger-soft);
-      border-bottom-color: #fecaca;
-      color: #991b1b;
-    }
-
-    .modal-body {
-      padding: 20px 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--text-main);
-    }
-
-    .form-group input, .form-group select {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 13px;
-    }
-
-    .modal-footer {
-      padding: 14px 22px;
-      background: #f8fafc;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .warning-alert {
-      background: var(--warning-soft);
-      border: 1px solid #fde68a;
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 13px;
-      color: #78350f;
-      line-height: 1.45;
-    }
-
-    .pending-list {
-      list-style: none;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      max-height: 150px;
-      overflow-y: auto;
-      background: #f8fafc;
-    }
-
-    .pending-list li {
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--border);
-      font-size: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pending-list li:last-child {
-      border-bottom: none;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      right: 22px;
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 500;
-      box-shadow: var(--shadow-md);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(10px);
-      transition: all 0.2s;
-      z-index: 1200;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .hidden { display: none !important; }
   </style>
 </head>
-<body>
-
-  <!-- Sidebar -->
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-logo">S</div>
-      <div class="brand-info">
-        <h1>SIGMA</h1>
-        <p>Gestão e Manutenção de Instalações</p>
-      </div>
-    </div>
-
-    <div class="user-box">
-      <div class="user-row">
-        <div class="avatar">MS</div>
-        <div class="user-meta">
-          <strong>MIGUEL SILVA</strong>
-          <span>CABO-MOR</span>
-        </div>
-      </div>
-      <label class="role-select-label" for="roleSwitcher">Simular Perfil de Acesso</label>
-      <select id="roleSwitcher" class="role-switcher" onchange="alterarPerfilAtivo(this.value)">
-        <option value="SUPERVISOR" selected>1. Supervisor (Departamento)</option>
-        <option value="LOGISTICA">2. Logística / Chefia</option>
-        <option value="TECNICO">3. Técnico Militar (Consulta)</option>
-      </select>
-    </div>
-
-    <nav class="nav">
-      <button class="nav-item active" id="navEquipa" onclick="mudarSeparador('equipa')">
-        👥 Equipas &amp; Pessoal Técnico
-      </button>
-      <button class="nav-item" id="navTarefas" onclick="mudarSeparador('tarefas')">
-        📋 Ocorrências &amp; Ordens
-      </button>
-    </nav>
-  </aside>
-
-  <!-- Main -->
-  <div class="main">
-    <header class="topbar">
-      <input type="text" id="searchInput" class="search-input" placeholder="Pesquisar militares, especialidades, tarefas..." oninput="renderizarTudo()" />
-      <div class="topbar-right">
-        <span class="badge-alert" id="activeTasksCounter">0 Tarefas Ativas</span>
-        <strong>CABO-MOR MIGUEL SILVA</strong>
-      </div>
-    </header>
-
-    <main class="content">
-      <!-- Vista: Equipas & Pessoal Técnico -->
-      <section id="viewEquipa">
-        <div class="breadcrumb">Início &rsaquo; SIGMA &rsaquo; Equipas &amp; Pessoal Técnico</div>
-        <div class="page-header">
-          <div>
-            <h2>Equipas &amp; Pessoal Técnico</h2>
-            <p>CG / CCS &bull; Comando-Geral da Guarda / CCS</p>
-          </div>
-          <div style="display:flex; gap:10px;">
-            <button class="btn btn-secondary" onclick="reporDadosDemo()" title="Repor dados iniciais de demonstração">
-              ↺ Repor Dados
-            </button>
-            <button class="btn btn-primary" id="btnNovoTecnico" onclick="abrirModalFormTecnico()">
-              + Adicionar Militar / Técnico
-            </button>
-          </div>
-        </div>
-
-        <div class="team-grid" id="teamGrid"></div>
-      </section>
-
-      <!-- Vista: Ocorrências & Ordens -->
-      <section id="viewTarefas" class="hidden">
-        <div class="breadcrumb">Início &rsaquo; SIGMA &rsaquo; Ocorrências &amp; Ordens</div>
-        <div class="page-header">
-          <div>
-            <h2>Ocorrências &amp; Ordens de Trabalho</h2>
-            <p>Controlo de tarefas alocadas aos técnicos militares</p>
-          </div>
-          <button class="btn btn-primary" id="btnNovaTarefa" onclick="abrirModalNovaTarefa()">
-            + Nova Ordem de Trabalho
-          </button>
-        </div>
-
-        <div class="tasks-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Descrição da Tarefa</th>
-                <th>Militar / Técnico Alocado</th>
-                <th>Estado</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody id="tasksTableBody"></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- Modal: Criar / Editar Militar (Técnico) -->
-  <div class="modal-backdrop" id="modalFormTecnico">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="modalFormTitle">Adicionar Militar / Técnico</h3>
-        <button class="icon-btn" onclick="fecharModal('modalFormTecnico')">✕</button>
-      </div>
-      <form id="formTecnico" onsubmit="guardarTecnico(event)">
-        <div class="modal-body">
-          <input type="hidden" id="tecnicoId" />
-          <div class="form-group">
-            <label for="tecnicoPosto">Posto *</label>
-            <select id="tecnicoPosto" required>
-              <option value="CAPITÃO">CAPITÃO</option>
-              <option value="TENENTE">TENENTE</option>
-              <option value="SARGENTO-CHEFE">SARGENTO-CHEFE</option>
-              <option value="1.º SARGENTO">1.º SARGENTO</option>
-              <option value="SARGENTO">SARGENTO</option>
-              <option value="CABO-MOR">CABO-MOR</option>
-              <option value="CABO-CHEFE">CABO-CHEFE</option>
-              <option value="CABO">CABO</option>
-              <option value="GUARDA PRINCIPAL">GUARDA PRINCIPAL</option>
-              <option value="GUARDA">GUARDA</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="tecnicoNome">Nome Completo / Identificação *</label>
-            <input type="text" id="tecnicoNome" placeholder="Ex.: JOÃO FERREIRA" required />
-          </div>
-          <div class="form-group">
-            <label for="tecnicoCategoria">Função / Perfil na Aplicação *</label>
-            <select id="tecnicoCategoria" required>
-              <option value="SUPERVISOR">SUPERVISOR</option>
-              <option value="LOGÍSTICA">LOGÍSTICA</option>
-              <option value="TÉCNICO MILITAR">TÉCNICO MILITAR</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="tecnicoEspecialidade">Especialidade / Secção *</label>
-            <input type="text" id="tecnicoEspecialidade" placeholder="Ex.: Eletricidade e AVAC" required />
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="fecharModal('modalFormTecnico')">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Guardar Alterações</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal: Aviso de Eliminação com Tarefas Não Terminadas -->
-  <div class="modal-backdrop" id="modalAvisoEliminacao">
-    <div class="modal">
-      <div class="modal-header danger-header">
-        <h3>⚠️ Aviso: Tarefas Não Terminadas Alocadas</h3>
-        <button class="icon-btn" onclick="fecharModal('modalAvisoEliminacao')">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="warning-alert" id="warningAlertText"></div>
-
-        <div>
-          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:6px;">
-            Tarefas ativas associadas a este militar:
-          </label>
-          <ul class="pending-list" id="pendingTasksList"></ul>
-        </div>
-
-        <div class="form-group">
-          <label for="reassignSelect">Reatribuir tarefas não terminadas a outro militar (opcional):</label>
-          <select id="reassignSelect"></select>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="fecharModal('modalAvisoEliminacao')">Cancelar</button>
-        <button type="button" class="btn btn-warning" onclick="confirmarEliminacaoSemReatribuir()">
-          Eliminar e Deixar Por Atribuir
-        </button>
-        <button type="button" class="btn btn-danger" id="btnReatribuirEEliminar" onclick="confirmarReatribuicaoEEliminacao()">
-          Reatribuir e Eliminar
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Confirmação Simples de Eliminação (Sem Tarefas Ativas) -->
-  <div class="modal-backdrop" id="modalConfirmarEliminacaoSimples">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Confirmar Eliminação</h3>
-        <button class="icon-btn" onclick="fecharModal('modalConfirmarEliminacaoSimples')">✕</button>
-      </div>
-      <div class="modal-body">
-        <p id="simpleDeleteText" style="font-size:14px; line-height:1.5;"></p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="fecharModal('modalConfirmarEliminacaoSimples')">Cancelar</button>
-        <button type="button" class="btn btn-danger" onclick="confirmarEliminacaoSemReatribuir()">Eliminar Militar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Nova Ordem de Trabalho (para testes rápidos) -->
-  <div class="modal-backdrop" id="modalNovaTarefa">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Nova Ordem de Trabalho</h3>
-        <button class="icon-btn" onclick="fecharModal('modalNovaTarefa')">✕</button>
-      </div>
-      <form onsubmit="criarNovaTarefa(event)">
-        <div class="modal-body">
-          <div class="form-group">
-            <label for="tarefaTitulo">Descrição da Ocorrência / Tarefa *</label>
-            <input type="text" id="tarefaTitulo" placeholder="Ex.: Reparação de quadro elétrico - Piso 2" required />
-          </div>
-          <div class="form-group">
-            <label for="tarefaTecnicoId">Atribuir a Militar / Técnico</label>
-            <select id="tarefaTecnicoId"></select>
-          </div>
-          <div class="form-group">
-            <label for="tarefaEstado">Estado Inicial</label>
-            <select id="tarefaEstado">
-              <option value="Em Curso">Em Curso</option>
-              <option value="Pendente">Pendente</option>
-              <option value="Concluída">Concluída</option>
-            </select>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="fecharModal('modalNovaTarefa')">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Criar Tarefa</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
+<body class="min-h-screen font-sans antialiased selection:bg-[#1B4D3E] selection:text-white">
+  <div id="app"></div>
 
   <script>
-    const STORAGE_KEY_TECNICOS = 'sigma_tecnicos_v1';
-    const STORAGE_KEY_TAREFAS = 'sigma_tarefas_v1';
+    // =========================================================================
+    // SIGMA v1.1 — SISTEMA INTEGRADO DE GESTÃO E MANUTENÇÃO DE INSTALAÇÕES
+    // Interface Institucional (Intranet Militar) • 100% Uso Interno
+    // =========================================================================
 
-    const DADOS_INICIAIS_TECNICOS = [
-      { id: 't1', posto: 'CABO-MOR', nome: 'MIGUEL SILVA', categoria: 'SUPERVISOR', especialidade: 'Supervisor • Oficial de Dia' },
-      { id: 't2', posto: '1.º SARGENTO', nome: 'RUI ALMEIDA', categoria: 'SUPERVISOR', especialidade: 'Supervisor • Secção Policial' },
-      { id: 't3', posto: 'CAPITÃO', nome: 'CARLOS MARTINS', categoria: 'LOGÍSTICA', especialidade: 'Chefe Secção de Logística' },
-      { id: 't4', posto: 'SARGENTO', nome: 'JOÃO FERREIRA', categoria: 'TÉCNICO MILITAR', especialidade: 'Eletricidade e AVAC' },
-      { id: 't5', posto: 'CABO-CHEFE', nome: 'ANTÓNIO COSTA', categoria: 'TÉCNICO MILITAR', especialidade: 'Águas e Canalização' },
-      { id: 't6', posto: 'GUARDA PRINCIPAL', nome: 'PEDRO MENDES', categoria: 'TÉCNICO MILITAR', especialidade: 'Serralharia e Automatismos' }
-    ];
+    const STORAGE_KEY = 'sigma_intranet_v1_state';
+    const CHANNEL_NAME = 'sigma_intranet_sync_v1';
+    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
 
-    const DADOS_INICIAIS_TAREFAS = [
-      { id: 'OT-2026-041', titulo: 'Manutenção preventiva unidade AVAC - Sala Comando', tecnicoId: 't4', estado: 'Em Curso' },
-      { id: 'OT-2026-042', titulo: 'Substituição de disjuntor diferencial - Ala Norte', tecnicoId: 't4', estado: 'Pendente' },
-      { id: 'OT-2026-043', titulo: 'Reparação de fuga na conduta sanitária - Piso 1', tecnicoId: 't5', estado: 'Em Curso' },
-      { id: 'OT-2026-044', titulo: 'Afinação de portão automático - Portaria Principal', tecnicoId: 't6', estado: 'Concluída' }
-    ];
+    const urlParams = new URLSearchParams(window.location.search);
+    const IS_MONITOR_MODE = urlParams.get('view') === 'monitor';
 
-    let tecnicos = [];
-    let tarefas = [];
-    let perfilAtivo = 'SUPERVISOR';
-    let tecnicoParaEliminarId = null;
+    // Plantas arquitetónicas claras pré-carregadas (estilo planta técnica institucional)
+    const DEFAULT_FLOOR_PLANS = {
+      'PISO_0': 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 580" width="1000" height="580">
+          <rect width="1000" height="580" fill="#F8FAFC"/>
+          <g stroke="#E2E8F0" stroke-width="1">
+            <line x1="0" y1="100" x2="1000" y2="100"/><line x1="0" y1="200" x2="1000" y2="200"/>
+            <line x1="0" y1="300" x2="1000" y2="300"/><line x1="0" y1="400" x2="1000" y2="400"/>
+            <line x1="0" y1="500" x2="1000" y2="500"/><line x1="200" y1="0" x2="200" y2="580"/>
+            <line x1="400" y1="0" x2="400" y2="580"/><line x1="600" y1="0" x2="600" y2="580"/>
+            <line x1="800" y1="0" x2="800" y2="580"/>
+          </g>
+          <!-- Perímetro Exterior -->
+          <rect x="45" y="40" width="910" height="500" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="4"/>
+          <!-- Corredor Central -->
+          <rect x="47" y="250" width="906" height="80" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+          <text x="500" y="295" fill="#64748B" font-family="sans-serif" font-size="13" font-weight="600" text-anchor="middle" letter-spacing="3">CORREDOR CENTRAL DE CIRCULAÇÃO — PISO 0 (R/C)</text>
 
-    function carregarDados() {
-      const savedTec = localStorage.getItem(STORAGE_KEY_TECNICOS);
-      const savedTar = localStorage.getItem(STORAGE_KEY_TAREFAS);
-      tecnicos = savedTec ? JSON.parse(savedTec) : structuredClone(DADOS_INICIAIS_TECNICOS);
-      tarefas = savedTar ? JSON.parse(savedTar) : structuredClone(DADOS_INICIAIS_TAREFAS);
-      if (!savedTec || !savedTar) guardarDados();
+          <!-- Ala Norte -->
+          <rect x="65" y="58" width="210" height="175" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+          <text x="170" y="140" fill="#1E293B" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">PORTA DE ARMAS</text>
+          <text x="170" y="160" fill="#64748B" font-family="sans-serif" font-size="11" text-anchor="middle">Controlo de Acessos • 0.01</text>
+
+          <rect x="290" y="58" width="230" height="175" fill="#F2F8F5" stroke="#1B4D3E" stroke-width="2"/>
+          <text x="405" y="140" fill="#1B4D3E" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">SALA DE SITUAÇÃO</text>
+          <text x="405" y="160" fill="#236350" font-family="sans-serif" font-size="11" text-anchor="middle">Área Operacional • 0.02</text>
+
+          <rect x="535" y="58" width="200" height="175" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+          <text x="635" y="140" fill="#1E293B" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">ATENDIMENTO</text>
+          <text x="635" y="160" fill="#64748B" font-family="sans-serif" font-size="11" text-anchor="middle">Receção Público • 0.03</text>
+
+          <rect x="750" y="58" width="185" height="175" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+          <text x="842" y="140" fill="#1E293B" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">POSTO MÉDICO</text>
+          <text x="842" y="160" fill="#64748B" font-family="sans-serif" font-size="11" text-anchor="middle">Enfermaria • 0.04</text>
+
+          <!-- Ala Sul -->
+          <rect x="65" y="347" width="250" height="175" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+          <text x="190" y="430" fill="#1E293B" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">REFEITÓRIO E MESSES</text>
+          <text x="190" y="450" fill="#64748B" font-family="sans-serif" font-size="11" text-anchor="middle">Setor Alimentar • 0.05</text>
+
+          <rect x="330" y="347" width="210" height="175" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+          <text x="435" y="430" fill="#1E293B" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">SECÇÃO DE LOGÍSTICA</text>
+          <text x="435" y="450" fill="#64748B" font-family="sans-serif" font-size="11" text-anchor="middle">Manutenção • 0.06</text>
+
+          <rect x="555" y="347" width="180" height="175" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+          <text x="645" y="430" fill="#1E293B" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">INST. SANITÁRIAS</text>
+          <text x="645" y="450" fill="#64748B" font-family="sans-serif" font-size="11" text-anchor="middle">Balneários • 0.07</text>
+
+          <rect x="750" y="347" width="185" height="175" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="842" y="430" fill="#92400E" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">CENTRAL TÉCNICA</text>
+          <text x="842" y="450" fill="#B45309" font-family="sans-serif" font-size="11" text-anchor="middle">Quadro Elétrico / AVAC • 0.08</text>
+        </svg>
+      `),
+      'PISO_1': 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 580" width="1000" height="580">
+          <rect width="1000" height="580" fill="#F8FAFC"/>
+          <rect x="45" y="40" width="910" height="500" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="4"/>
+          <rect x="47" y="250" width="906" height="80" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+          <text x="500" y="295" fill="#64748B" font-family="sans-serif" font-size="13" font-weight="600" text-anchor="middle" letter-spacing="3">CORREDOR OPERACIONAL — PISO 1</text>
+
+          <rect x="65" y="58" width="280" height="175" fill="#F2F8F5" stroke="#1B4D3E" stroke-width="2"/>
+          <text x="205" y="140" fill="#1B4D3E" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">GABINETES DE COMANDO</text>
+          <text x="205" y="160" fill="#236350" font-family="sans-serif" font-size="11" text-anchor="middle">Setor 1.01</text>
+
+          <rect x="360" y="58" width="280" height="175" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+          <text x="500" y="140" fill="#1E293B" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">SECÇÃO POLICIAL / OPERAÇÕES</text>
+          <text x="500" y="160" fill="#64748B" font-family="sans-serif" font-size="11" text-anchor="middle">Setor 1.02</text>
+
+          <rect x="655" y="58" width="280" height="175" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+          <text x="795" y="140" fill="#1E293B" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">INVESTIGAÇÃO CRIMINAL (NIC)</text>
+          <text x="795" y="160" fill="#64748B" font-family="sans-serif" font-size="11" text-anchor="middle">Setor 1.03</text>
+
+          <rect x="65" y="347" width="280" height="175" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+          <text x="205" y="430" fill="#1E293B" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">SALA DE BRIEFING</text>
+          <text x="205" y="450" fill="#64748B" font-family="sans-serif" font-size="11" text-anchor="middle">Formação • 1.04</text>
+
+          <rect x="360" y="347" width="280" height="175" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+          <text x="500" y="430" fill="#1E293B" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">SECRETARIA GERAL</text>
+          <text x="500" y="450" fill="#64748B" font-family="sans-serif" font-size="11" text-anchor="middle">Arquivo • 1.05</text>
+
+          <rect x="655" y="347" width="280" height="175" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="795" y="430" fill="#92400E" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">BASTIDOR TELECOMUNICAÇÕES</text>
+          <text x="795" y="450" fill="#B45309" font-family="sans-serif" font-size="11" text-anchor="middle">Infraestrutura IT • 1.06</text>
+        </svg>
+      `),
+      'PISO_M1': 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 580" width="1000" height="580">
+          <rect width="1000" height="580" fill="#F8FAFC"/>
+          <rect x="45" y="40" width="910" height="500" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="4"/>
+
+          <rect x="65" y="58" width="540" height="300" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+          <text x="335" y="200" fill="#1E293B" font-family="sans-serif" font-size="15" font-weight="700" text-anchor="middle">PARQUE COBERTO DE VIATURAS</text>
+          <text x="335" y="222" fill="#64748B" font-family="sans-serif" font-size="12" text-anchor="middle">Portão Norte / Rampa • Setor -1.01</text>
+
+          <rect x="625" y="58" width="310" height="140" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+          <text x="780" y="125" fill="#1E40AF" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">CENTRAL DE BOMBAS E ÁGUAS</text>
+          <text x="780" y="145" fill="#2563EB" font-family="sans-serif" font-size="11" text-anchor="middle">Sala Técnica -1.02</text>
+
+          <rect x="625" y="218" width="310" height="140" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="780" y="285" fill="#92400E" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">GRUPO GERADOR EMERGÊNCIA</text>
+          <text x="780" y="305" fill="#B45309" font-family="sans-serif" font-size="11" text-anchor="middle">Sala Técnica -1.03</text>
+
+          <rect x="65" y="378" width="425" height="144" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+          <text x="277" y="448" fill="#1E293B" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">ARMAZÉM DE MATERIAL</text>
+          <text x="277" y="468" fill="#64748B" font-family="sans-serif" font-size="11" text-anchor="middle">Setor -1.04</text>
+
+          <rect x="510" y="378" width="425" height="144" fill="#F2F8F5" stroke="#1B4D3E" stroke-width="2"/>
+          <text x="722" y="448" fill="#1B4D3E" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">OFICINA DE MANUTENÇÃO</text>
+          <text x="722" y="468" fill="#236350" font-family="sans-serif" font-size="11" text-anchor="middle">Ferramentas & Bancadas • -1.05</text>
+        </svg>
+      `)
+    };
+
+    const INITIAL_STATE = {
+      unitName: 'Comando Territorial / Comando-Geral',
+      activeRole: 'supervisor', // 'supervisor' | 'logistica' | 'tecnico'
+      activeNav: 'dashboard', // 'dashboard' | 'ocorrencias' | 'participar' | 'plantas' | 'qr' | 'equipas' | 'config'
+      selectedFloorId: 'PISO_0',
+      highlightedTicketId: 'MNT-2026-041',
+      autoRotateFloors: false,
+      buildings: [
+        {
+          id: 'ED_PRINCIPAL',
+          name: 'Edifício Principal',
+          floors: [
+            {
+              id: 'PISO_0',
+              name: 'Piso 0 (Rés-do-Chão)',
+              planUrl: DEFAULT_FLOOR_PLANS.PISO_0,
+              rooms: [
+                'Porta de Armas (0.01)',
+                'Sala de Situação (0.02)',
+                'Atendimento ao Público (0.03)',
+                'Posto Médico (0.04)',
+                'Refeitório e Messes (0.05)',
+                'Secção de Logística (0.06)',
+                'Instalações Sanitárias (0.07)',
+                'Central Técnica Quadro Elétrico / AVAC (0.08)'
+              ]
+            },
+            {
+              id: 'PISO_1',
+              name: 'Piso 1 (Operacional & Comando)',
+              planUrl: DEFAULT_FLOOR_PLANS.PISO_1,
+              rooms: [
+                'Gabinetes de Comando (1.01)',
+                'Secção Policial / Operações (1.02)',
+                'Investigação Criminal - NIC (1.03)',
+                'Sala de Briefing (1.04)',
+                'Secretaria Geral (1.05)',
+                'Bastidor Telecomunicações (1.06)'
+              ]
+            },
+            {
+              id: 'PISO_M1',
+              name: 'Piso -1 (Parque & Salas Técnicas)',
+              planUrl: DEFAULT_FLOOR_PLANS.PISO_M1,
+              rooms: [
+                'Parque Coberto Viaturas / Portão Norte (-1.01)',
+                'Central de Bombas e Águas (-1.02)',
+                'Grupo Gerador Emergência (-1.03)',
+                'Armazém de Material (-1.04)',
+                'Oficina de Manutenção (-1.05)'
+              ]
+            }
+          ]
+        }
+      ],
+      specialties: [
+        'Eletricidade e Iluminação',
+        'Águas e Canalização',
+        'AVAC (Climatização)',
+        'Serralharia e Automatismos',
+        'Construção Civil e Pintura',
+        'Comunicações e Infraestrutura IT'
+      ],
+      personnel: [
+        { id: 'SUP1', role: 'supervisor', rank: 'CABO-MOR', name: 'MIGUEL SILVA', unit: 'Supervisor • Oficial de Dia' },
+        { id: 'SUP2', role: 'supervisor', rank: '1.º SARGENTO', name: 'RUI ALMEIDA', unit: 'Supervisor • Secção Policial' },
+        { id: 'LOG1', role: 'logistica', rank: 'CAPITÃO', name: 'CARLOS MARTINS', unit: 'Chefe Secção de Logística' },
+        { id: 'TEC1', role: 'tecnico', rank: 'SARGENTO', name: 'JOÃO FERREIRA', specialty: 'Eletricidade e AVAC' },
+        { id: 'TEC2', role: 'tecnico', rank: 'CABO-CHEFE', name: 'ANTÓNIO COSTA', specialty: 'Águas e Canalização' },
+        { id: 'TEC3', role: 'tecnico', rank: 'GUARDA PRINCIPAL', name: 'PEDRO MENDES', specialty: 'Serralharia e Automatismos' }
+      ],
+      tickets: [
+        {
+          id: 'MNT-2026-041',
+          createdAt: '11.12.2026',
+          buildingId: 'ED_PRINCIPAL',
+          floorId: 'PISO_0',
+          room: 'Sala de Situação (0.02)',
+          specialty: 'AVAC (Climatização)',
+          priority: 'Crítica',
+          status: 'Em Curso',
+          title: 'Unidade interior de AC com fuga de condensados sobre bastidor',
+          description: 'Detetada pinga contínua junto à parede norte da Sala de Situação. Colocado tabuleiro provisório de contenção.',
+          reportedBy: 'Cabo-Mor Miguel Silva',
+          assignedTo: 'Sgt. Ferreira',
+          x: 36.5,
+          y: 23.0,
+          photoBefore: '',
+          photoAfter: '',
+          techNotes: 'Dreno obstruído identificado. Em curso limpeza da linha e teste de estanquidade.',
+          materialsUsed: '1x Tubo drenagem 16mm, abraçadeiras',
+          timeSpent: '1h 30m',
+          history: [
+            { at: '11.12.2026 08:45', by: 'Cabo-Mor Miguel Silva (Supervisor)', action: 'Participação registada' },
+            { at: '11.12.2026 08:52', by: 'Capitão Carlos Martins (Logística)', action: 'Classificada como Crítica e atribuída a Sgt. Ferreira' },
+            { at: '11.12.2026 09:10', by: 'Sgt. Ferreira (Técnico)', action: 'Intervenção iniciada no local' }
+          ]
+        },
+        {
+          id: 'MNT-2026-042',
+          createdAt: '11.12.2026',
+          buildingId: 'ED_PRINCIPAL',
+          floorId: 'PISO_0',
+          room: 'Central Técnica Quadro Elétrico / AVAC (0.08)',
+          specialty: 'Eletricidade e Iluminação',
+          priority: 'Urgente',
+          status: 'Pendente Triagem',
+          title: 'Disjuntor diferencial do circuito de iluminação exterior dispara intermitentemente',
+          description: 'Detetado durante ronda matinal na Central Técnica do Piso 0.',
+          reportedBy: '1.º Sargento Rui Almeida',
+          assignedTo: '',
+          x: 82.0,
+          y: 68.0,
+          photoBefore: '',
+          photoAfter: '',
+          techNotes: '',
+          materialsUsed: '',
+          timeSpent: '',
+          history: [
+            { at: '11.12.2026 09:20', by: '1.º Sargento Rui Almeida (Supervisor)', action: 'Participação registada' }
+          ]
+        },
+        {
+          id: 'MNT-2026-043',
+          createdAt: '10.12.2026',
+          buildingId: 'ED_PRINCIPAL',
+          floorId: 'PISO_1',
+          room: 'Secção Policial / Operações (1.02)',
+          specialty: 'Eletricidade e Iluminação',
+          priority: 'Normal',
+          status: 'Aguardar Validação',
+          title: 'Três armaduras LED fundidas na zona central de trabalho',
+          description: 'Redução significativa de luminosidade sobre as secretárias de expediente.',
+          reportedBy: 'Cabo-Mor Miguel Silva',
+          assignedTo: 'Sgt. Ferreira',
+          x: 50.0,
+          y: 24.0,
+          photoBefore: '',
+          photoAfter: '',
+          techNotes: 'Substituídos os três painéis LED 60x60 4000K e respetivos drivers.',
+          materialsUsed: '3x Painel LED 60x60 40W',
+          timeSpent: '45m',
+          history: [
+            { at: '10.12.2026 14:15', by: 'Cabo-Mor Miguel Silva (Supervisor)', action: 'Participação registada' },
+            { at: '10.12.2026 14:40', by: 'Capitão Carlos Martins (Logística)', action: 'Atribuída a Sgt. Ferreira' },
+            { at: '11.12.2026 10:15', by: 'Sgt. Ferreira (Técnico)', action: 'Concluída — submetida para validação' }
+          ]
+        },
+        {
+          id: 'MNT-2026-040',
+          createdAt: '09.12.2026',
+          buildingId: 'ED_PRINCIPAL',
+          floorId: 'PISO_0',
+          room: 'Refeitório e Messes (0.05)',
+          specialty: 'Águas e Canalização',
+          priority: 'Normal',
+          status: 'Concluída',
+          title: 'Torneira misturadora da copa com fuga na base',
+          description: 'Substituição de vedantes e aperto do bloco misturador.',
+          reportedBy: 'Cabo-Mor Miguel Silva',
+          assignedTo: 'Cabo-Chefe Costa',
+          x: 19.0,
+          y: 74.0,
+          photoBefore: '',
+          photoAfter: '',
+          techNotes: 'Substituído cartucho cerâmico e vedantes. Sem fugas.',
+          materialsUsed: '1x Cartucho 35mm',
+          timeSpent: '30m',
+          history: [
+            { at: '09.12.2026 11:00', by: 'Cabo-Mor Miguel Silva', action: 'Participação registada' },
+            { at: '09.12.2026 15:30', by: 'Cabo-Chefe Costa', action: 'Reparação concluída' },
+            { at: '09.12.2026 16:00', by: 'Cabo-Mor Miguel Silva', action: 'Validado e encerrado' }
+          ]
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(INITIAL_STATE));
+        return { ...JSON.parse(JSON.stringify(INITIAL_STATE)), ...JSON.parse(raw) };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(INITIAL_STATE));
+      }
     }
 
-    function guardarDados() {
-      localStorage.setItem(STORAGE_KEY_TECNICOS, JSON.stringify(tecnicos));
-      localStorage.setItem(STORAGE_KEY_TAREFAS, JSON.stringify(tarefas));
+    let state = loadState();
+    let ui = {
+      searchQuery: '',
+      filterStatus: 'TODAS',
+      filterFloor: 'TODOS',
+      selectedTicketModal: null,
+      qrModalRoom: null,
+      mobileMenuOpen: false,
+      // Form nova ocorrência
+      formBuilding: 'ED_PRINCIPAL',
+      formFloor: 'PISO_0',
+      formRoom: 'Porta de Armas (0.01)',
+      formSpecialty: 'Eletricidade e Iluminação',
+      formPriority: 'Normal',
+      formTitle: '',
+      formDescription: '',
+      formX: 50,
+      formY: 50,
+      formPinPlaced: false,
+      formPhoto: '',
+      // Form técnico
+      techNotesInput: '',
+      techMaterialsInput: '',
+      techTimeInput: '',
+      techPhotoAfter: '',
+      // Config
+      newFloorName: '',
+      newRoomFloorId: 'PISO_0',
+      newRoomName: '',
+      newSpecialtyName: '',
+      newPersonRole: 'tecnico',
+      newPersonRank: '',
+      newPersonName: '',
+      newPersonExtra: ''
+    };
+
+    function saveState(broadcast = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (broadcast && channel) {
+        channel.postMessage({ type: 'STATE_UPDATED', state });
+      }
+      render();
     }
 
-    function reporDadosDemo() {
-      tecnicos = structuredClone(DADOS_INICIAIS_TECNICOS);
-      tarefas = structuredClone(DADOS_INICIAIS_TAREFAS);
-      guardarDados();
-      renderizarTudo();
-      mostrarToast('Dados de demonstração repostos.');
+    if (channel) {
+      channel.onmessage = (event) => {
+        if (event.data && event.data.type === 'STATE_UPDATED') {
+          state = event.data.state;
+          render();
+        }
+      };
     }
 
-    function podeGerirEquipa() {
-      return perfilAtivo === 'SUPERVISOR' || perfilAtivo === 'LOGISTICA';
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        state = JSON.parse(e.newValue);
+        render();
+      }
+    });
+
+    setInterval(() => {
+      if (IS_MONITOR_MODE && state.autoRotateFloors) {
+        const floors = getAllFloors();
+        if (floors.length > 1) {
+          const idx = floors.findIndex(f => f.id === state.selectedFloorId);
+          state.selectedFloorId = floors[(idx + 1) % floors.length].id;
+          render();
+        }
+      }
+    }, 8000);
+
+    function getAllFloors() {
+      return state.buildings.flatMap(b => b.floors.map(f => ({ ...f, buildingId: b.id, buildingName: b.name })));
     }
 
-    function alterarPerfilAtivo(novoPerfil) {
-      perfilAtivo = novoPerfil;
-      renderizarTudo();
+    function getFloorById(floorId) {
+      return getAllFloors().find(f => f.id === floorId) || getAllFloors()[0];
     }
 
-    function obterIniciais(nome) {
-      const partes = nome.trim().split(/\s+/);
-      if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
-      return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+    function getActiveUserObj() {
+      return state.personnel.find(p => p.role === state.activeRole) || state.personnel[0];
     }
 
-    function obterTarefasNaoTerminadasDoTecnico(tecnicoId) {
-      return tarefas.filter(t => t.tecnicoId === tecnicoId && t.estado !== 'Concluída');
+    function todayFormatted() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
     }
 
-    function mudarSeparador(tab) {
-      document.getElementById('viewEquipa').classList.toggle('hidden', tab !== 'equipa');
-      document.getElementById('viewTarefas').classList.toggle('hidden', tab !== 'tarefas');
-      document.getElementById('navEquipa').classList.toggle('active', tab === 'equipa');
-      document.getElementById('navTarefas').classList.toggle('active', tab === 'tarefas');
+    function nowFormatted() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    function renderizarTudo() {
-      const termo = document.getElementById('searchInput').value.trim().toLowerCase();
-      const gestaoPermitida = podeGerirEquipa();
+    function getStatusBadge(status) {
+      const map = {
+        'Pendente Triagem': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Atribuída': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Em Curso': 'bg-sky-50 text-sky-700 border-sky-200',
+        'Aguardar Validação': 'bg-purple-50 text-purple-700 border-purple-200',
+        'Concluída': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      };
+      return map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+    }
 
-      document.getElementById('btnNovoTecnico').classList.toggle('hidden', !gestaoPermitida);
+    function getPriorityBadge(priority) {
+      const map = {
+        'Crítica': 'bg-rose-50 text-rose-700 border-rose-200',
+        'Urgente': 'bg-orange-50 text-orange-700 border-orange-200',
+        'Normal': 'bg-sky-50 text-sky-700 border-sky-200'
+      };
+      return map[priority] || 'bg-slate-100 text-slate-600 border-slate-200';
+    }
 
-      const totalAtivas = tarefas.filter(t => t.estado !== 'Concluída').length;
-      document.getElementById('activeTasksCounter').textContent =
-        `${totalAtivas} ${totalAtivas === 1 ? 'Tarefa Ativa' : 'Tarefas Ativas'}`;
+    function getPinColor(ticket) {
+      if (ticket.status === 'Concluída') return 'bg-emerald-600 border-white text-white';
+      if (ticket.priority === 'Crítica') return 'bg-rose-600 border-white text-white pin-pulse';
+      if (ticket.priority === 'Urgente') return 'bg-amber-500 border-white text-white';
+      return 'bg-sky-600 border-white text-white';
+    }
 
-      // Renderizar Cartões de Técnicos
-      const grid = document.getElementById('teamGrid');
-      const tecnicosFiltrados = tecnicos.filter(t =>
-        `${t.posto} ${t.nome} ${t.especialidade} ${t.categoria}`.toLowerCase().includes(termo)
-      );
+    // =========================================================================
+    // AÇÕES
+    // =========================================================================
+    function setRole(role) {
+      state.activeRole = role;
+      if (role === 'tecnico' && state.activeNav === 'participar') {
+        state.activeNav = 'ocorrencias';
+      }
+      saveState();
+    }
 
-      grid.innerHTML = tecnicosFiltrados.map(t => {
-        const ativas = obterTarefasNaoTerminadasDoTecnico(t.id);
-        const badgeClass = ativas.length > 0 ? 'task-pill has-active' : 'task-pill';
-        const badgeText = ativas.length > 0
-          ? `${ativas.length} ${ativas.length === 1 ? 'tarefa ativa' : 'tarefas ativas'}`
-          : 'Sem tarefas pendentes';
+    function setNav(nav) {
+      state.activeNav = nav;
+      ui.mobileMenuOpen = false;
+      saveState();
+    }
 
-        const botoesAcao = gestaoPermitida ? `
-          <div class="card-actions">
-            <button class="icon-btn" title="Editar militar/técnico" onclick="abrirModalFormTecnico('${t.id}')">✎</button>
-            <button class="icon-btn delete" title="Eliminar militar/técnico" onclick="iniciarEliminacaoTecnico('${t.id}')">🗑</button>
-          </div>
-        ` : '';
+    function openSecondScreen() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('view', 'monitor');
+      window.open(url.toString(), 'SIGMA_MONITOR_2', 'width=1280,height=800,menubar=no,toolbar=no');
+    }
 
-        return `
-          <article class="tech-card">
-            <div class="tech-left">
-              <div class="tech-avatar">${obterIniciais(t.nome)}</div>
+    function highlightTicketOnMap(ticketId, floorId) {
+      state.selectedFloorId = floorId;
+      state.highlightedTicketId = ticketId;
+      saveState();
+    }
+
+    function handlePlanClick(event, mode) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = Math.max(3, Math.min(97, +(((event.clientX - rect.left) / rect.width) * 100).toFixed(1)));
+      const y = Math.max(3, Math.min(97, +(((event.clientY - rect.top) / rect.height) * 100).toFixed(1)));
+      if (mode === 'form') {
+        ui.formX = x;
+        ui.formY = y;
+        ui.formPinPlaced = true;
+        render();
+      }
+    }
+
+    function handleImageUpload(event, target) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (target === 'formPhoto') {
+          ui.formPhoto = e.target.result;
+          render();
+        } else if (target === 'techPhotoAfter') {
+          ui.techPhotoAfter = e.target.result;
+          render();
+        } else if (target.startsWith('PLAN_')) {
+          const floorId = target.replace('PLAN_', '');
+          state.buildings.forEach(b => {
+            b.floors.forEach(f => {
+              if (f.id === floorId) f.planUrl = e.target.result;
+            });
+          });
+          saveState();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function simulateQrScan() {
+      ui.formBuilding = 'ED_PRINCIPAL';
+      ui.formFloor = 'PISO_0';
+      ui.formRoom = 'Central Técnica Quadro Elétrico / AVAC (0.08)';
+      ui.formSpecialty = 'Eletricidade e Iluminação';
+      ui.formX = 84.0;
+      ui.formY = 74.0;
+      ui.formPinPlaced = true;
+      render();
+    }
+
+    function submitNewTicket(e) {
+      e.preventDefault();
+      if (!ui.formTitle.trim()) return;
+      const nextNum = 44 + state.tickets.length;
+      const id = `MNT-2026-0${nextNum}`;
+      const user = getActiveUserObj();
+      const actorName = `${user.rank} ${user.name}`;
+      const newTicket = {
+        id,
+        createdAt: todayFormatted(),
+        buildingId: ui.formBuilding,
+        floorId: ui.formFloor,
+        room: ui.formRoom,
+        specialty: ui.formSpecialty,
+        priority: ui.formPriority,
+        status: 'Pendente Triagem',
+        title: ui.formTitle.trim(),
+        description: ui.formDescription.trim() || 'Sem observações adicionais.',
+        reportedBy: actorName,
+        assignedTo: '',
+        x: ui.formPinPlaced ? ui.formX : 50,
+        y: ui.formPinPlaced ? ui.formY : 50,
+        photoBefore: ui.formPhoto,
+        photoAfter: '',
+        techNotes: '',
+        materialsUsed: '',
+        timeSpent: '',
+        history: [
+          { at: nowFormatted(), by: `${actorName} (Supervisor)`, action: 'Participação registada' }
+        ]
+      };
+      state.tickets.unshift(newTicket);
+      state.selectedFloorId = ui.formFloor;
+      state.highlightedTicketId = id;
+      state.activeNav = 'dashboard';
+
+      ui.formTitle = '';
+      ui.formDescription = '';
+      ui.formPinPlaced = false;
+      ui.formPhoto = '';
+      saveState();
+    }
+
+    function assignTicket(ticketId, techName, priority) {
+      const t = state.tickets.find(x => x.id === ticketId);
+      if (!t) return;
+      const user = getActiveUserObj();
+      t.assignedTo = techName;
+      t.priority = priority;
+      t.status = techName ? 'Atribuída' : 'Pendente Triagem';
+      t.history.push({
+        at: nowFormatted(),
+        by: `${user.rank} ${user.name} (Logística)`,
+        action: techName ? `Atribuída a ${techName} [Prioridade: ${priority}]` : `Prioridade atualizada para ${priority}`
+      });
+      saveState();
+    }
+
+    function startTechWork(ticketId) {
+      const t = state.tickets.find(x => x.id === ticketId);
+      if (!t) return;
+      t.status = 'Em Curso';
+      t.history.push({
+        at: nowFormatted(),
+        by: `${t.assignedTo} (Técnico)`,
+        action: 'Intervenção iniciada no local'
+      });
+      saveState();
+    }
+
+    function completeTechWork(ticketId) {
+      const t = state.tickets.find(x => x.id === ticketId);
+      if (!t) return;
+      t.status = 'Aguardar Validação';
+      t.techNotes = ui.techNotesInput.trim() || 'Avaria reparada e testada.';
+      t.materialsUsed = ui.techMaterialsInput.trim() || 'N/A';
+      t.timeSpent = ui.techTimeInput.trim() || '30m';
+      if (ui.techPhotoAfter) t.photoAfter = ui.techPhotoAfter;
+      t.history.push({
+        at: nowFormatted(),
+        by: `${t.assignedTo} (Técnico)`,
+        action: 'Trabalhos concluídos — submetido para validação do Supervisor'
+      });
+      ui.techNotesInput = '';
+      ui.techMaterialsInput = '';
+      ui.techTimeInput = '';
+      ui.techPhotoAfter = '';
+      ui.selectedTicketModal = null;
+      saveState();
+    }
+
+    function validateTicketClosure(ticketId, approved) {
+      const t = state.tickets.find(x => x.id === ticketId);
+      if (!t) return;
+      const user = getActiveUserObj();
+      if (approved) {
+        t.status = 'Concluída';
+        t.history.push({
+          at: nowFormatted(),
+          by: `${user.rank} ${user.name} (Supervisor)`,
+          action: 'Validação no local confirmada — Processo Encerrado'
+        });
+      } else {
+        t.status = 'Em Curso';
+        t.history.push({
+          at: nowFormatted(),
+          by: `${user.rank} ${user.name} (Supervisor)`,
+          action: 'Validação rejeitada — anomalia persiste, devolvido ao Técnico'
+        });
+      }
+      ui.selectedTicketModal = null;
+      saveState();
+    }
+
+    function addFloor() {
+      if (!ui.newFloorName.trim()) return;
+      state.buildings[0].floors.push({
+        id: 'PISO_' + Date.now(),
+        name: ui.newFloorName.trim(),
+        planUrl: DEFAULT_FLOOR_PLANS.PISO_0,
+        rooms: ['Zona Geral / Corredor']
+      });
+      ui.newFloorName = '';
+      saveState();
+    }
+
+    function addRoom() {
+      if (!ui.newRoomName.trim()) return;
+      const floor = state.buildings[0].floors.find(f => f.id === ui.newRoomFloorId);
+      if (floor) {
+        floor.rooms.push(ui.newRoomName.trim());
+        ui.newRoomName = '';
+        saveState();
+      }
+    }
+
+    function addSpecialty() {
+      if (!ui.newSpecialtyName.trim()) return;
+      state.specialties.push(ui.newSpecialtyName.trim());
+      ui.newSpecialtyName = '';
+      saveState();
+    }
+
+    function addPerson() {
+      if (!ui.newPersonName.trim()) return;
+      state.personnel.push({
+        id: 'PER_' + Date.now(),
+        role: ui.newPersonRole,
+        rank: (ui.newPersonRank.trim() || 'MILITAR').toUpperCase(),
+        name: ui.newPersonName.trim().toUpperCase(),
+        unit: ui.newPersonRole !== 'tecnico' ? (ui.newPersonExtra.trim() || 'Secção Operacional') : undefined,
+        specialty: ui.newPersonRole === 'tecnico' ? (ui.newPersonExtra.trim() || state.specialties[0]) : undefined
+      });
+      ui.newPersonRank = '';
+      ui.newPersonName = '';
+      ui.newPersonExtra = '';
+      saveState();
+    }
+
+    function exportConfigJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `SIGMA_Config_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importConfigJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.buildings && parsed.tickets) {
+            state = parsed;
+            saveState();
+            alert('Configuração importada com sucesso.');
+          }
+        } catch (err) {
+          alert('Ficheiro JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      if (confirm('Repor todos os dados de demonstração iniciais?')) {
+        state = JSON.parse(JSON.stringify(INITIAL_STATE));
+        saveState();
+      }
+    }
+
+    // =========================================================================
+    // ÍCONES SVG INSTITUCIONAIS
+    // =========================================================================
+    function getEmblemSvg() {
+      return `
+        <svg viewBox="0 0 48 48" class="w-9 h-9 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 3L6 10V23C6 34.5 13.7 43.2 24 46C34.3 43.2 42 34.5 42 23V10L24 3Z" fill="#1B4D3E" stroke="#D49A2A" stroke-width="2.5"/>
+          <path d="M24 8L11 13.2V23C11 31.6 16.8 38.2 24 40.5C31.2 38.2 37 31.6 37 23V13.2L24 8Z" fill="#143D30"/>
+          <text x="24" y="29" font-family="Inter, sans-serif" font-weight="800" font-size="16" fill="#F8FAFC" text-anchor="middle">Σ</text>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DO 2.º ECRÃ (PAINEL SINÓPTICO SINCRONIZADO)
+    // =========================================================================
+    function renderMonitorView() {
+      const floors = getAllFloors();
+      const currentFloor = getFloorById(state.selectedFloorId);
+      const activeTickets = state.tickets.filter(t => t.status !== 'Concluída');
+      const floorTickets = state.tickets.filter(t => t.floorId === currentFloor.id);
+
+      return `
+        <div class="min-h-screen bg-[#F4F6F9] text-slate-800 flex flex-col">
+          <!-- Header Branco Institucional -->
+          <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+            <div class="flex items-center gap-3">
+              ${getEmblemSvg()}
               <div>
-                <div class="tech-role-tag">${t.categoria}</div>
-                <div class="tech-name">${t.posto} ${t.nome}</div>
-                <div class="tech-specialty">${t.especialidade}</div>
-                <span class="${badgeClass}">${badgeText}</span>
+                <div class="flex items-center gap-2.5">
+                  <h1 class="font-bold text-lg tracking-tight text-slate-900">SIGMA • Painel Sinóptico de Instalações (2.º Ecrã)</h1>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E8F3EE] text-[#1B4D3E] border border-[#1B4D3E]/20">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Sincronizado em Tempo Real
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500">${state.unitName} • ${todayFormatted()}</p>
               </div>
             </div>
-            ${botoesAcao}
-          </article>
-        `;
-      }).join('');
 
-      // Renderizar Tabela de Tarefas
-      const tbody = document.getElementById('tasksTableBody');
-      const tarefasFiltradas = tarefas.filter(tar => {
-        const tec = tecnicos.find(x => x.id === tar.tecnicoId);
-        const nomeTec = tec ? `${tec.posto} ${tec.nome}` : 'Por atribuir';
-        return `${tar.id} ${tar.titulo} ${nomeTec} ${tar.estado}`.toLowerCase().includes(termo);
+            <div class="flex items-center gap-3">
+              <button onclick="state.autoRotateFloors = !state.autoRotateFloors; render();"
+                class="px-3.5 py-2 rounded-lg text-xs font-semibold border transition ${state.autoRotateFloors ? 'bg-[#1B4D3E] border-[#1B4D3E] text-white' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'}">
+                ${state.autoRotateFloors ? '⏸ Rotação de Pisos Ativa' : '▶ Rodar Pisos (8s)'}
+              </button>
+              <div class="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
+                ${floors.map(f => {
+                  const count = activeTickets.filter(t => t.floorId === f.id).length;
+                  const active = f.id === currentFloor.id;
+                  return `
+                    <button onclick="state.selectedFloorId='${f.id}'; render();"
+                      class="px-3.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-2 ${active ? 'bg-[#1B4D3E] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                      <span>${f.name.split('(')[0].trim()}</span>
+                      ${count > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${active ? 'bg-white text-[#1B4D3E]' : 'bg-rose-100 text-rose-700'}">${count}</span>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </header>
+
+          <!-- Conteúdo Sinóptico -->
+          <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 p-5">
+            <div class="lg:col-span-8 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="font-bold text-base text-slate-900">Planta Interativa — ${currentFloor.name}</h2>
+                  <p class="text-xs text-slate-500">Clique num marcador para destacar a ocorrência</p>
+                </div>
+                <div class="flex items-center gap-4 text-xs font-medium text-slate-600">
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span> Crítica</span>
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Urgente</span>
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-600 inline-block"></span> Normal</span>
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> Concluída</span>
+                </div>
+              </div>
+
+              <div class="relative flex-1 bg-slate-50 rounded-xl border border-slate-200 overflow-hidden flex items-center justify-center p-2">
+                <div class="relative w-full max-w-4xl">
+                  <img src="${currentFloor.planUrl}" alt="${currentFloor.name}" class="w-full h-auto block rounded-lg select-none" />
+                  ${floorTickets.map(t => {
+                    const isHighlighted = state.highlightedTicketId === t.id;
+                    return `
+                      <button onclick="highlightTicketOnMap('${t.id}', '${t.floorId}')"
+                        style="left: ${t.x}%; top: ${t.y}%;"
+                        class="absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full border-2 font-bold text-[11px] flex items-center gap-1 shadow-md transition transform hover:scale-110 ${getPinColor(t)} ${isHighlighted ? 'ring-4 ring-[#1B4D3E]/40 scale-110 z-20' : 'z-10'}">
+                        <span>●</span>
+                        <span>${t.id.replace('2026-', '')}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="font-bold text-sm text-slate-900">Ocorrências no Piso (${floorTickets.length})</h3>
+                <span class="text-xs font-medium text-slate-500">Ativas na Unidade: ${activeTickets.length}</span>
+              </div>
+              <div class="space-y-3 overflow-y-auto flex-1 pr-1">
+                ${floorTickets.length === 0 ? `
+                  <div class="text-center py-12 text-slate-400 text-sm">Sem ocorrências registadas neste piso.</div>
+                ` : floorTickets.map(t => `
+                  <div onclick="highlightTicketOnMap('${t.id}', '${t.floorId}')"
+                    class="p-3.5 rounded-xl border cursor-pointer transition ${state.highlightedTicketId === t.id ? 'bg-[#F2F8F5] border-[#1B4D3E]' : 'bg-slate-50/70 border-slate-200 hover:border-slate-300'}">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="font-mono text-xs font-bold text-[#1B4D3E]">${t.id}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${getPriorityBadge(t.priority)}">${t.priority}</span>
+                    </div>
+                    <p class="font-semibold text-sm text-slate-900 leading-snug">${t.title}</p>
+                    <p class="text-xs text-slate-500 mt-1">${t.room}</p>
+                    <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-200/70 text-[11px] text-slate-600">
+                      <span>Técnico: <strong>${t.assignedTo || 'Aguardar despacho'}</strong></span>
+                      <span class="font-semibold">${t.status}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO PRINCIPAL (LAYOUT INTRANET INSTITUCIONAL)
+    // =========================================================================
+    function renderMainApp() {
+      const user = getActiveUserObj();
+      const floors = getAllFloors();
+
+      const navItems = [
+        { id: 'dashboard', label: 'Ambiente de Trabalho', icon: '⊞' },
+        { id: 'ocorrencias', label: 'Ocorrências & Ordens', icon: '📋', badge: state.tickets.filter(t => t.status !== 'Concluída').length },
+        ...(state.activeRole !== 'tecnico' ? [{ id: 'participar', label: 'Participar Avaria (Supervisor)', icon: '⚠️' }] : []),
+        { id: 'plantas', label: 'Plantas dos Pisos (Pinpoint)', icon: '🗺️' },
+        { id: 'monitor_link', label: 'Painel Sinóptico (2.º Ecrã)', icon: '🖥️', isAction: true },
+        { id: 'qr', label: 'Etiquetas QR Code', icon: '🏷️' },
+        { id: 'equipas', label: 'Equipas & Pessoal Técnico', icon: '👥' },
+        { id: 'config', label: 'Configurações', icon: '⚙️' }
+      ];
+
+      const breadcrumbMap = {
+        dashboard: 'Ambiente de Trabalho',
+        ocorrencias: 'Ocorrências & Ordens',
+        participar: 'Participar Avaria',
+        plantas: 'Plantas dos Pisos (Pinpoint)',
+        qr: 'Etiquetas QR Code',
+        equipas: 'Equipas & Pessoal Técnico',
+        config: 'Configurações & Validação Técnica'
+      };
+
+      return `
+        <div class="min-h-screen flex bg-[#F4F6F9] text-slate-800">
+          <!-- SIDEBAR ESQUERDA (ESTILO INTRANET) -->
+          <aside class="w-64 bg-white border-r border-slate-200/90 flex flex-col shrink-0 no-print hidden lg:flex">
+            <!-- Logo SIGMA -->
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
+              ${getEmblemSvg()}
+              <div class="leading-tight">
+                <div class="font-extrabold text-base tracking-tight text-slate-900">SIGMA</div>
+                <div class="text-[11px] font-medium text-slate-500">Gestão e Manutenção de Instalações</div>
+              </div>
+            </div>
+
+            <!-- Cartão de Perfil Militar -->
+            <div class="px-5 py-4 border-b border-slate-100">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-[#1B4D3E] text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0">
+                  ${user.name.split(' ').map(n => n[0]).slice(0,2).join('')}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs text-slate-900 truncate">${user.name}</div>
+                  <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">${user.rank}</div>
+                </div>
+              </div>
+
+              <!-- Seletor Rápido de Perfil para Demonstração -->
+              <div class="mt-3 pt-3 border-t border-slate-100">
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Simular Perfil de Acesso</label>
+                <select onchange="setRole(this.value)"
+                  class="w-full bg-[#F8FAFC] border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#1B4D3E] focus:outline-none focus:border-[#1B4D3E]">
+                  <option value="supervisor" ${state.activeRole==='supervisor'?'selected':''}>👮 Supervisor (Reportante)</option>
+                  <option value="logistica" ${state.activeRole==='logistica'?'selected':''}>🛡️ Logística (Despacho)</option>
+                  <option value="tecnico" ${state.activeRole==='tecnico'?'selected':''}>🔧 Técnico Militar</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Menu Lateral -->
+            <div class="px-3 py-4 flex-1 overflow-y-auto">
+              <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">MENU</div>
+              <nav class="space-y-1">
+                ${navItems.map(item => {
+                  const isActive = state.activeNav === item.id;
+                  if (item.isAction) {
+                    return `
+                      <button onclick="openSecondScreen()"
+                        class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+                        <span class="flex items-center gap-2.5">
+                          <span class="text-base opacity-80">${item.icon}</span>
+                          <span>${item.label}</span>
+                        </span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">↗</span>
+                      </button>
+                    `;
+                  }
+                  return `
+                    <button onclick="setNav('${item.id}')"
+                      class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] transition ${isActive ? 'bg-[#E8F3EE] text-[#1B4D3E] font-bold' : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900'}">
+                      <span class="flex items-center gap-2.5">
+                        <span class="text-base">${item.icon}</span>
+                        <span>${item.label}</span>
+                      </span>
+                      ${item.badge ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isActive ? 'bg-[#1B4D3E] text-white' : 'bg-slate-100 text-slate-600'}">${item.badge}</span>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </nav>
+            </div>
+          </aside>
+
+          <!-- ÁREA PRINCIPAL À DIREITA -->
+          <div class="flex-1 flex flex-col min-w-0">
+            <!-- Topbar Branca -->
+            <header class="bg-white border-b border-slate-200/90 px-6 py-3 flex items-center justify-between gap-4 sticky top-0 z-20 no-print">
+              <div class="flex items-center gap-3 flex-1 max-w-xl">
+                <button onclick="ui.mobileMenuOpen = !ui.mobileMenuOpen; render();" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-600">☰</button>
+                <div class="relative flex-1">
+                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+                  <input type="text" value="${ui.searchQuery}" oninput="ui.searchQuery=this.value; if(state.activeNav==='dashboard' && this.value.trim()) state.activeNav='ocorrencias'; render();"
+                    placeholder="Pesquisar ocorrências, salas, equipamentos..."
+                    class="w-full bg-[#F4F6F9] border border-slate-200/80 rounded-full pl-9 pr-4 py-2 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#1B4D3E] transition" />
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <button onclick="openSecondScreen()" title="Abrir Painel no 2.º Ecrã"
+                  class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E8F3EE] hover:bg-[#dcece5] text-[#1B4D3E] text-xs font-bold transition">
+                  <span>🖥️</span>
+                  <span>2.º Ecrã</span>
+                </button>
+                <button onclick="setNav('ocorrencias')" class="relative p-2 rounded-full text-slate-500 hover:bg-slate-100 transition" title="Alertas Ativos">
+                  🔔
+                  <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+                </button>
+                <button onclick="setNav('config')" class="p-2 rounded-full text-slate-500 hover:bg-slate-100 transition" title="Configurações">
+                  ⚙️
+                </button>
+                <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
+                <div class="hidden sm:flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-full bg-[#1B4D3E] text-white font-bold text-xs flex items-center justify-center">
+                    ${user.name.split(' ').map(n => n[0]).slice(0,2).join('')}
+                  </div>
+                  <div class="text-right leading-tight">
+                    <div class="text-xs font-bold text-slate-900">${user.rank} ${user.name}</div>
+                    <div class="text-[11px] font-semibold text-[#1B4D3E]">${user.unit || user.specialty}</div>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            <!-- Menu Mobile Drawer -->
+            ${ui.mobileMenuOpen ? `
+              <div class="lg:hidden bg-white border-b border-slate-200 px-4 py-3 space-y-1 no-print">
+                ${navItems.map(item => `
+                  <button onclick="${item.isAction ? 'openSecondScreen()' : `setNav('${item.id}')`}"
+                    class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold ${state.activeNav===item.id ? 'bg-[#E8F3EE] text-[#1B4D3E]' : 'text-slate-700'}">
+                    ${item.icon} ${item.label}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <!-- Conteúdo Principal -->
+            <main class="flex-1 px-6 py-6 max-w-[1400px] w-full mx-auto">
+              <!-- Breadcrumb & Título -->
+              <div class="mb-6">
+                <div class="text-xs text-slate-400 font-medium mb-1">
+                  Home <span class="mx-1">›</span> SIGMA <span class="mx-1">›</span> <span class="text-slate-600">${breadcrumbMap[state.activeNav] || 'Ambiente de Trabalho'}</span>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
+                  ${state.activeNav === 'dashboard' ? 'Ambiente de Trabalho — Gestão de Instalações' : breadcrumbMap[state.activeNav]}
+                </h1>
+                <p class="text-xs text-slate-500 mt-0.5">${todayFormatted()} • ${state.unitName}</p>
+              </div>
+
+              ${state.activeNav === 'dashboard' ? renderDashboardView(floors) : ''}
+              ${state.activeNav === 'ocorrencias' ? renderOccurrencesView(floors) : ''}
+              ${state.activeNav === 'participar' ? renderParticipateView(floors) : ''}
+              ${state.activeNav === 'plantas' ? renderPlantsView(floors) : ''}
+              ${state.activeNav === 'qr' ? renderQrCodesView(floors) : ''}
+              ${state.activeNav === 'equipas' ? renderTeamsView() : ''}
+              ${state.activeNav === 'config' ? renderConfigView(floors) : ''}
+            </main>
+          </div>
+
+          ${ui.selectedTicketModal ? renderTicketModal() : ''}
+          ${ui.qrModalRoom ? renderQrModal() : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VISTA 1: AMBIENTE DE TRABALHO (DASHBOARD IDÊNTICO À REFERÊNCIA)
+    // =========================================================================
+    function renderDashboardView(floors) {
+      const criticalTickets = state.tickets.filter(t => t.priority === 'Crítica' && t.status !== 'Concluída');
+      const urgentPending = state.tickets.filter(t => ['Pendente Triagem', 'Urgente'].includes(t.status) || (t.priority === 'Urgente' && t.status !== 'Concluída'));
+      const inProgress = state.tickets.filter(t => ['Atribuída', 'Em Curso', 'Aguardar Validação'].includes(t.status));
+
+      const currentFloor = getFloorById(state.selectedFloorId);
+      const floorTickets = state.tickets.filter(t => t.floorId === currentFloor.id);
+
+      const modules = [
+        {
+          title: 'Participar Avaria',
+          sub: 'Reporte rápido por Supervisor',
+          bg: 'bg-[#E8F3EE]',
+          color: 'text-[#1B4D3E]',
+          icon: '📷',
+          action: () => state.activeRole !== 'tecnico' ? setNav('participar') : alert('Apenas Supervisores e Logística podem registar novas participações.')
+        },
+        {
+          title: 'Triagem & Despacho',
+          sub: 'Atribuição a técnicos militares',
+          bg: 'bg-amber-50',
+          color: 'text-amber-700',
+          icon: '📋',
+          action: () => setNav('ocorrencias')
+        },
+        {
+          title: 'Plantas Interativas',
+          sub: 'Localização por piso (Pinpoint)',
+          bg: 'bg-orange-50',
+          color: 'text-orange-700',
+          icon: '🗺️',
+          action: () => setNav('plantas')
+        },
+        {
+          title: 'Painel 2.º Ecrã',
+          sub: 'Painel Sinóptico em tempo real',
+          bg: 'bg-[#E8F3EE]',
+          color: 'text-[#1B4D3E]',
+          icon: '🖥️',
+          action: () => openSecondScreen()
+        },
+        {
+          title: 'Gerador QR Codes',
+          sub: 'Etiquetas por sala técnica',
+          bg: 'bg-slate-100',
+          color: 'text-slate-700',
+          icon: '🏷️',
+          action: () => setNav('qr')
+        },
+        {
+          title: 'Equipas Técnicas',
+          sub: 'Efetivo militar de manutenção',
+          bg: 'bg-[#E8F3EE]',
+          color: 'text-[#1B4D3E]',
+          icon: '👷',
+          action: () => setNav('equipas')
+        }
+      ];
+
+      window._dashModules = modules;
+
+      return `
+        <div class="space-y-6">
+          <!-- 3 CARTÕES HERO DE DESTAQUE -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Cartão 1: Dourado -->
+            <div onclick="setNav('ocorrencias')" class="hero-card-gold rounded-2xl p-5 text-white shadow-sm cursor-pointer hover:opacity-95 transition flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
+                🔔
+              </div>
+              <div>
+                <div class="text-xs font-medium text-white/90">${criticalTickets.length === 0 ? 'Sem Ocorrências Críticas' : 'Atenção Operacional'}</div>
+                <div class="text-xl font-extrabold tracking-tight mt-0.5">${criticalTickets.length} ${criticalTickets.length === 1 ? 'Alerta Crítico' : 'Alertas Críticos'}</div>
+                <div class="text-xs text-white/85 mt-1">
+                  ${criticalTickets[0] ? `${criticalTickets[0].room.split('(')[0].trim()} • ${getFloorById(criticalTickets[0].floorId).name.split('(')[0].trim()}` : 'Instalações operacionais'}
+                </div>
+              </div>
+            </div>
+
+            <!-- Cartão 2: Laranja / Âmbar -->
+            <div onclick="setNav('ocorrencias')" class="hero-card-orange rounded-2xl p-5 text-white shadow-sm cursor-pointer hover:opacity-95 transition flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
+                🛠️
+              </div>
+              <div>
+                <div class="text-xl font-extrabold tracking-tight">${urgentPending.length} Ocorrências Urgentes</div>
+                <div class="text-xs text-white/90 mt-1">Aguardar Triagem / Despacho</div>
+              </div>
+            </div>
+
+            <!-- Cartão 3: Verde Institucional -->
+            <div onclick="setNav('ocorrencias')" class="hero-card-green rounded-2xl p-5 text-white shadow-sm cursor-pointer hover:opacity-95 transition flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center text-2xl shrink-0">
+                👷
+              </div>
+              <div>
+                <div class="text-xl font-extrabold tracking-tight">${inProgress.length} Intervenções em Curso</div>
+                <div class="text-xs text-white/85 mt-1">Piso -1, Piso 0 e Piso 1</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECÇÃO: MÓDULOS OPERACIONAIS (6 CARDS BRANCOS) -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-sm font-bold text-slate-800">Módulos Operacionais</h2>
+              <span class="text-xs text-slate-400">Acesso rápido</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+              ${modules.map((m, idx) => `
+                <button onclick="window._dashModules[${idx}].action()"
+                  class="group bg-white border border-slate-200/90 hover:border-[#1B4D3E]/40 hover:shadow-md rounded-xl p-4 text-center transition flex flex-col items-center justify-center">
+                  <div class="w-12 h-12 rounded-xl ${m.bg} ${m.color} flex items-center justify-center text-xl mb-3 group-hover:scale-105 transition">
+                    ${m.icon}
+                  </div>
+                  <div class="font-bold text-xs text-slate-900">${m.title}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">${m.sub}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- GRELHA INFERIOR: PLANTA INTERATIVA (ESQUERDA) + ÚLTIMAS OCORRÊNCIAS (DIREITA) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Planta Interativa -->
+            <div class="lg:col-span-6 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="text-sm font-bold text-slate-900">Planta Interativa — ${currentFloor.name}</h2>
+                <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                  ${floors.map(f => `
+                    <button onclick="state.selectedFloorId='${f.id}'; saveState();"
+                      class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${f.id === currentFloor.id ? 'bg-[#1B4D3E] text-white' : 'text-slate-600 hover:text-slate-900'}">
+                      ${f.name.split('(')[0].trim()}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="relative bg-slate-50 rounded-xl border border-slate-200 overflow-hidden flex-1 flex items-center justify-center">
+                <div class="relative w-full">
+                  <img src="${currentFloor.planUrl}" alt="${currentFloor.name}" class="w-full h-auto block select-none" />
+                  ${floorTickets.map(t => `
+                    <button onclick="ui.selectedTicketModal='${t.id}'; render();"
+                      style="left: ${t.x}%; top: ${t.y}%;"
+                      title="${t.id}: ${t.title}"
+                      class="absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-full border-2 font-bold text-[10px] flex items-center gap-1 shadow transition hover:scale-110 ${getPinColor(t)}">
+                      <span>●</span>
+                      <span>${t.id.replace('2026-', '')}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabela Últimas Ocorrências Registadas -->
+            <div class="lg:col-span-6 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold text-slate-900">Últimas Ocorrências Registadas</h2>
+                <button onclick="setNav('ocorrencias')" class="text-xs font-semibold text-[#1B4D3E] hover:underline">Ver todas →</button>
+              </div>
+
+              <div class="overflow-x-auto flex-1">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-400 uppercase">
+                      <th class="py-2.5 pr-2">Registo</th>
+                      <th class="py-2.5 px-2">Local / Setor</th>
+                      <th class="py-2.5 px-2">Prioridade</th>
+                      <th class="py-2.5 pl-2">Estado / Atribuição</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-xs">
+                    ${state.tickets.slice(0, 6).map(t => `
+                      <tr onclick="ui.selectedTicketModal='${t.id}'; render();" class="hover:bg-slate-50 cursor-pointer transition">
+                        <td class="py-3 pr-2 font-mono font-bold text-slate-800 whitespace-nowrap">${t.id}</td>
+                        <td class="py-3 px-2 font-medium text-slate-700">${t.room.split('(')[0].trim()}</td>
+                        <td class="py-3 px-2 whitespace-nowrap">
+                          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getPriorityBadge(t.priority)}">${t.priority}</span>
+                        </td>
+                        <td class="py-3 pl-2 text-slate-600">
+                          <span class="font-medium text-slate-800">${t.status}</span>
+                          ${t.assignedTo ? `<span class="text-slate-400"> (${t.assignedTo})</span>` : ''}
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VISTA 2: LISTA COMPLETA DE OCORRÊNCIAS & DESPACHO
+    // =========================================================================
+    function renderOccurrencesView(floors) {
+      const techs = state.personnel.filter(p => p.role === 'tecnico');
+      const filtered = state.tickets.filter(t => {
+        if (ui.filterStatus !== 'TODAS' && t.status !== ui.filterStatus) return false;
+        if (ui.filterFloor !== 'TODOS' && t.floorId !== ui.filterFloor) return false;
+        if (ui.searchQuery.trim()) {
+          const q = ui.searchQuery.toLowerCase();
+          const match = t.id.toLowerCase().includes(q) || t.title.toLowerCase().includes(q) || t.room.toLowerCase().includes(q);
+          if (!match) return false;
+        }
+        return true;
       });
 
-      tbody.innerHTML = tarefasFiltradas.map(tar => {
-        const tec = tecnicos.find(x => x.id === tar.tecnicoId);
-        const nomeTec = tec
-          ? `<strong>${tec.posto} ${tec.nome}</strong>`
-          : `<span style="color:#b45309; font-weight:600;">⚠️ Por atribuir</span>`;
+      return `
+        <div class="space-y-4">
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="ui.filterStatus=this.value; render();" class="bg-[#F8FAFC] border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium text-slate-700">
+                <option value="TODAS" ${ui.filterStatus==='TODAS'?'selected':''}>Estado: Todos</option>
+                <option value="Pendente Triagem" ${ui.filterStatus==='Pendente Triagem'?'selected':''}>Pendente Triagem</option>
+                <option value="Atribuída" ${ui.filterStatus==='Atribuída'?'selected':''}>Atribuída</option>
+                <option value="Em Curso" ${ui.filterStatus==='Em Curso'?'selected':''}>Em Curso</option>
+                <option value="Aguardar Validação" ${ui.filterStatus==='Aguardar Validação'?'selected':''}>Aguardar Validação</option>
+                <option value="Concluída" ${ui.filterStatus==='Concluída'?'selected':''}>Concluída</option>
+              </select>
 
-        let statusClass = 'status-pendente';
-        if (tar.estado === 'Em Curso') statusClass = 'status-em-curso';
-        if (tar.estado === 'Concluída') statusClass = 'status-concluida';
+              <select onchange="ui.filterFloor=this.value; render();" class="bg-[#F8FAFC] border border-slate-200 rounded-lg px-3 py-2 text-xs font-medium text-slate-700">
+                <option value="TODOS" ${ui.filterFloor==='TODOS'?'selected':''}>Piso: Todos</option>
+                ${floors.map(f => `<option value="${f.id}" ${ui.filterFloor===f.id?'selected':''}>${f.name}</option>`).join('')}
+              </select>
+            </div>
 
-        const acaoConcluir = tar.estado !== 'Concluída'
-          ? `<button class="btn btn-secondary" style="padding:4px 10px; font-size:11px;" onclick="marcarTarefaConcluida('${tar.id}')">✓ Concluir</button>`
-          : `<span style="font-size:11px; color:#64748b;">Terminada</span>`;
+            ${state.activeRole !== 'tecnico' ? `
+              <button onclick="setNav('participar')" class="px-4 py-2 rounded-lg bg-[#1B4D3E] hover:bg-[#143D30] text-white text-xs font-bold shadow-sm transition">
+                + Nova Participação
+              </button>
+            ` : ''}
+          </div>
 
-        return `
-          <tr>
-            <td><strong>${tar.id}</strong></td>
-            <td>${tar.titulo}</td>
-            <td>${nomeTec}</td>
-            <td><span class="status-badge ${statusClass}">${tar.estado}</span></td>
-            <td>${acaoConcluir}</td>
-          </tr>
-        `;
-      }).join('');
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${filtered.map(t => {
+              const floor = getFloorById(t.floorId);
+              return `
+                <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm flex flex-col justify-between hover:border-[#1B4D3E]/40 transition">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <div class="flex items-center gap-2">
+                        <span class="font-mono text-xs font-bold text-[#1B4D3E]">${t.id}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getPriorityBadge(t.priority)}">${t.priority}</span>
+                      </div>
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getStatusBadge(t.status)}">${t.status}</span>
+                    </div>
+
+                    <h3 class="font-bold text-sm text-slate-900 mb-1">${t.title}</h3>
+                    <p class="text-xs text-slate-500 mb-3">${t.description}</p>
+
+                    <div class="bg-[#F8FAFC] border border-slate-200/70 rounded-xl p-3 space-y-1.5 text-xs mb-4">
+                      <div class="flex justify-between"><span class="text-slate-400">Localização:</span><span class="font-semibold text-slate-700">${floor.name.split('(')[0]} • ${t.room}</span></div>
+                      <div class="flex justify-between"><span class="text-slate-400">Especialidade:</span><span class="text-slate-700">${t.specialty}</span></div>
+                      <div class="flex justify-between"><span class="text-slate-400">Participado por:</span><span class="text-slate-700">${t.reportedBy}</span></div>
+                      <div class="flex justify-between"><span class="text-slate-400">Técnico Militar:</span><span class="font-bold ${t.assignedTo ? 'text-[#1B4D3E]' : 'text-amber-600'}">${t.assignedTo || 'Por atribuir'}</span></div>
+                    </div>
+                  </div>
+
+                  <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <button onclick="highlightTicketOnMap('${t.id}', '${t.floorId}'); setNav('plantas');"
+                      class="px-3 py-1.5 rounded-lg bg-[#E8F3EE] hover:bg-[#dcece5] text-[#1B4D3E] text-xs font-semibold transition">
+                      📍 Ver na Planta
+                    </button>
+
+                    <div class="flex items-center gap-2">
+                      ${state.activeRole === 'logistica' ? `
+                        <select onchange="assignTicket('${t.id}', this.value, '${t.priority}')"
+                          class="bg-[#F8FAFC] border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700">
+                          <option value="">-- Atribuir Técnico --</option>
+                          ${techs.map(tech => {
+                            const label = `${tech.rank.split(' ')[0]} ${tech.name.split(' ').pop()}`;
+                            return `<option value="${label}" ${t.assignedTo===label?'selected':''}>${tech.rank} ${tech.name}</option>`;
+                          }).join('')}
+                        </select>
+                      ` : ''}
+
+                      ${state.activeRole === 'tecnico' && t.status === 'Atribuída' ? `
+                        <button onclick="startTechWork('${t.id}')" class="px-3 py-1.5 rounded-lg bg-[#1B4D3E] text-white text-xs font-bold">▶ Iniciar</button>
+                      ` : ''}
+
+                      ${state.activeRole === 'tecnico' && t.status === 'Em Curso' ? `
+                        <button onclick="ui.selectedTicketModal='${t.id}'; render();" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">✓ Concluir</button>
+                      ` : ''}
+
+                      ${state.activeRole === 'supervisor' && t.status === 'Aguardar Validação' ? `
+                        <button onclick="ui.selectedTicketModal='${t.id}'; render();" class="px-3 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-bold">🔍 Validar</button>
+                      ` : ''}
+
+                      <button onclick="ui.selectedTicketModal='${t.id}'; render();"
+                        class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                        Detalhes
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
     }
 
-    // --- Criar / Editar Técnico ---
-    function abrirModalFormTecnico(id = null) {
-      if (!podeGerirEquipa()) return;
-      const form = document.getElementById('formTecnico');
-      form.reset();
-      document.getElementById('tecnicoId').value = id || '';
+    // =========================================================================
+    // VISTA 3: PARTICIPAR AVARIA (SUPERVISOR)
+    // =========================================================================
+    function renderParticipateView(floors) {
+      const selectedFloorObj = getFloorById(ui.formFloor);
+      const activeDuplicates = state.tickets.filter(t => t.room === ui.formRoom && t.status !== 'Concluída');
 
-      if (id) {
-        const tec = tecnicos.find(t => t.id === id);
-        if (!tec) return;
-        document.getElementById('modalFormTitle').textContent = 'Editar Militar / Técnico';
-        document.getElementById('tecnicoPosto').value = tec.posto;
-        document.getElementById('tecnicoNome').value = tec.nome;
-        document.getElementById('tecnicoCategoria').value = tec.categoria;
-        document.getElementById('tecnicoEspecialidade').value = tec.especialidade;
-      } else {
-        document.getElementById('modalFormTitle').textContent = 'Adicionar Militar / Técnico';
-      }
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <form onsubmit="submitNewTicket(event)" class="lg:col-span-6 bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="font-bold text-base text-slate-900">Registo de Participação de Avaria</h2>
+                <p class="text-xs text-slate-500">Preencha os dados ou leia a etiqueta QR do compartimento</p>
+              </div>
+              <button type="button" onclick="simulateQrScan()"
+                class="px-3 py-1.5 rounded-lg bg-[#E8F3EE] hover:bg-[#dcece5] text-[#1B4D3E] text-xs font-bold transition">
+                📷 Simular Leitura QR
+              </button>
+            </div>
 
-      document.getElementById('modalFormTecnico').classList.add('open');
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Piso / Nível</label>
+                <select onchange="ui.formFloor=this.value; ui.formRoom=getFloorById(this.value).rooms[0]; ui.formPinPlaced=false; render();"
+                  class="w-full bg-[#F8FAFC] border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800">
+                  ${floors.map(f => `<option value="${f.id}" ${ui.formFloor===f.id?'selected':''}>${f.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Compartimento / Setor</label>
+                <select onchange="ui.formRoom=this.value; render();"
+                  class="w-full bg-[#F8FAFC] border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800">
+                  ${selectedFloorObj.rooms.map(r => `<option value="${r}" ${ui.formRoom===r?'selected':''}>${r}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            ${activeDuplicates.length > 0 ? `
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                <strong>⚠️ Ocorrência já ativa neste compartimento:</strong>
+                <ul class="mt-1 list-disc list-inside text-amber-800">
+                  ${activeDuplicates.map(d => `<li><strong>${d.id}</strong>: ${d.title} (${d.status})</li>`).join('')}
+                </ul>
+              </div>
+            ` : ''}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Especialidade Técnica</label>
+                <select onchange="ui.formSpecialty=this.value"
+                  class="w-full bg-[#F8FAFC] border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800">
+                  ${state.specialties.map(s => `<option value="${s}" ${ui.formSpecialty===s?'selected':''}>${s}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Prioridade / Impacto</label>
+                <select onchange="ui.formPriority=this.value"
+                  class="w-full bg-[#F8FAFC] border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800">
+                  <option value="Normal" ${ui.formPriority==='Normal'?'selected':''}>Normal (Rotina)</option>
+                  <option value="Urgente" ${ui.formPriority==='Urgente'?'selected':''}>Urgente (Condiciona Serviço)</option>
+                  <option value="Crítica" ${ui.formPriority==='Crítica'?'selected':''}>Crítica (Segurança / Operacional)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Resumo da Anomalia *</label>
+              <input type="text" required value="${ui.formTitle}" oninput="ui.formTitle=this.value"
+                placeholder="Ex.: Falha de iluminação / Fuga de água..."
+                class="w-full bg-[#F8FAFC] border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Descrição Detalhada</label>
+              <textarea rows="3" oninput="ui.formDescription=this.value"
+                placeholder="Indique sintomas observados ou equipamento afetado..."
+                class="w-full bg-[#F8FAFC] border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800">${ui.formDescription}</textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Fotografia (Antes)</label>
+              <input type="file" accept="image/*" onchange="handleImageUpload(event, 'formPhoto')"
+                class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#E8F3EE] file:text-[#1B4D3E]" />
+            </div>
+
+            <button type="submit"
+              class="w-full py-2.5 rounded-xl bg-[#1B4D3E] hover:bg-[#143D30] text-white font-bold text-xs shadow-sm transition">
+              Submeter Participação e Atualizar 2.º Ecrã
+            </button>
+          </form>
+
+          <!-- Marcação na Planta -->
+          <div class="lg:col-span-6 bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-bold text-sm text-slate-900">Marcação Exata na Planta (Pinpoint)</h3>
+                <p class="text-xs text-slate-500">Clique no local exato da planta onde se encontra a avaria</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold ${ui.formPinPlaced ? 'bg-[#E8F3EE] text-[#1B4D3E]' : 'bg-slate-100 text-slate-500'}">
+                ${ui.formPinPlaced ? `X: ${ui.formX}% | Y: ${ui.formY}%` : 'Clique na planta'}
+              </span>
+            </div>
+
+            <div onclick="handlePlanClick(event, 'form')"
+              class="relative flex-1 bg-slate-50 border-2 border-dashed border-slate-300 hover:border-[#1B4D3E] rounded-xl overflow-hidden cursor-crosshair flex items-center justify-center">
+              <div class="relative w-full">
+                <img src="${selectedFloorObj.planUrl}" alt="Planta" class="w-full h-auto block select-none" />
+                ${ui.formPinPlaced ? `
+                  <div style="left: ${ui.formX}%; top: ${ui.formY}%;"
+                    class="absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-rose-600 border-2 border-white text-white font-bold text-xs flex items-center justify-center shadow-lg pin-pulse">
+                    !
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
-    function guardarTecnico(event) {
-      event.preventDefault();
-      const id = document.getElementById('tecnicoId').value;
-      const posto = document.getElementById('tecnicoPosto').value.trim();
-      const nome = document.getElementById('tecnicoNome').value.trim().toUpperCase();
-      const categoria = document.getElementById('tecnicoCategoria').value.trim();
-      const especialidade = document.getElementById('tecnicoEspecialidade').value.trim();
+    // =========================================================================
+    // VISTA 4: PLANTAS DOS PISOS & UPLOAD
+    // =========================================================================
+    function renderPlantsView(floors) {
+      const currentFloor = getFloorById(state.selectedFloorId);
+      const floorTickets = state.tickets.filter(t => t.floorId === currentFloor.id);
 
-      if (id) {
-        const idx = tecnicos.findIndex(t => t.id === id);
-        if (idx !== -1) {
-          tecnicos[idx] = { ...tecnicos[idx], posto, nome, categoria, especialidade };
-          mostrarToast(`Dados de ${posto} ${nome} atualizados.`);
-        }
-      } else {
-        const novoId = 't_' + Date.now();
-        tecnicos.push({ id: novoId, posto, nome, categoria, especialidade });
-        mostrarToast(`${posto} ${nome} adicionado à equipa.`);
-      }
+      return `
+        <div class="space-y-5">
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              ${floors.map(f => `
+                <button onclick="state.selectedFloorId='${f.id}'; saveState();"
+                  class="px-4 py-2 rounded-lg text-xs font-bold transition ${f.id === currentFloor.id ? 'bg-[#1B4D3E] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                  ${f.name}
+                </button>
+              `).join('')}
+            </div>
 
-      guardarDados();
-      fecharModal('modalFormTecnico');
-      renderizarTudo();
+            <div class="flex items-center gap-2">
+              <label class="cursor-pointer px-3.5 py-2 rounded-lg bg-[#E8F3EE] hover:bg-[#dcece5] text-xs font-bold text-[#1B4D3E] transition">
+                📤 Carregar Planta Real (PNG/JPG/SVG)
+                <input type="file" accept="image/*" onchange="handleImageUpload(event, 'PLAN_${currentFloor.id}')" class="hidden" />
+              </label>
+              <button onclick="openSecondScreen()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">
+                🖥️ Abrir no 2.º Ecrã
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm">
+            <div class="relative bg-slate-50 rounded-xl border border-slate-200 overflow-hidden max-w-5xl mx-auto">
+              <img src="${currentFloor.planUrl}" alt="${currentFloor.name}" class="w-full h-auto block" />
+              ${floorTickets.map(t => `
+                <button onclick="ui.selectedTicketModal='${t.id}'; render();"
+                  style="left: ${t.x}%; top: ${t.y}%;"
+                  class="absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full border-2 font-bold text-xs flex items-center gap-1 shadow-md transition hover:scale-110 ${getPinColor(t)} ${state.highlightedTicketId===t.id ? 'ring-4 ring-[#1B4D3E]/40 scale-110' : ''}">
+                  <span>●</span>
+                  <span>${t.id.replace('2026-', '')}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
     }
 
-    // --- Eliminação com Aviso de Tarefas Não Terminadas ---
-    function iniciarEliminacaoTecnico(id) {
-      if (!podeGerirEquipa()) return;
-      const tec = tecnicos.find(t => t.id === id);
-      if (!tec) return;
-
-      tecnicoParaEliminarId = id;
-      const tarefasAtivas = obterTarefasNaoTerminadasDoTecnico(id);
-
-      if (tarefasAtivas.length > 0) {
-        // Exibir Modal de Aviso Crítico
-        document.getElementById('warningAlertText').innerHTML =
-          `O militar <strong>${tec.posto} ${tec.nome}</strong> possui <strong>${tarefasAtivas.length} ${tarefasAtivas.length === 1 ? 'tarefa não terminada' : 'tarefas não terminadas'}</strong> alocada(s). Se o eliminar agora, estas tarefas ficarão sem técnico responsável caso não sejam reatribuídas.`;
-
-        const listaEl = document.getElementById('pendingTasksList');
-        listaEl.innerHTML = tarefasAtivas.map(tar => `
-          <li>
-            <span><strong>${tar.id}</strong> — ${tar.titulo}</span>
-            <span class="status-badge ${tar.estado === 'Em Curso' ? 'status-em-curso' : 'status-pendente'}">${tar.estado}</span>
-          </li>
-        `).join('');
-
-        // Preencher dropdown de outros técnicos disponíveis
-        const outrosTecnicos = tecnicos.filter(t => t.id !== id);
-        const selectEl = document.getElementById('reassignSelect');
-        const btnReatribuir = document.getElementById('btnReatribuirEEliminar');
-
-        if (outrosTecnicos.length > 0) {
-          selectEl.innerHTML = outrosTecnicos.map(o =>
-            `<option value="${o.id}">${o.posto} ${o.nome} (${o.especialidade})</option>`
-          ).join('');
-          selectEl.disabled = false;
-          btnReatribuir.disabled = false;
-        } else {
-          selectEl.innerHTML = `<option value="">Nenhum outro técnico disponível</option>`;
-          selectEl.disabled = true;
-          btnReatribuir.disabled = true;
-        }
-
-        document.getElementById('modalAvisoEliminacao').classList.add('open');
-      } else {
-        // Confirmação simples quando não existem tarefas por terminar
-        document.getElementById('simpleDeleteText').innerHTML =
-          `Tem a certeza que pretende eliminar <strong>${tec.posto} ${tec.nome}</strong> da lista de pessoal técnico? Não existem tarefas ativas associadas a este militar.`;
-        document.getElementById('modalConfirmarEliminacaoSimples').classList.add('open');
-      }
+    // =========================================================================
+    // VISTA 5: ETIQUETAS QR CODE
+    // =========================================================================
+    function renderQrCodesView(floors) {
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          ${floors.map(f => `
+            <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm">
+              <h3 class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2.5 mb-3">${f.name}</h3>
+              <div class="space-y-2">
+                ${f.rooms.map(room => `
+                  <div class="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200/70 flex items-center justify-between gap-2">
+                    <span class="text-xs font-medium text-slate-700">${room}</span>
+                    <button onclick="ui.qrModalRoom='${room}'; render();"
+                      class="px-2.5 py-1 rounded-lg bg-[#E8F3EE] hover:bg-[#1B4D3E] text-[#1B4D3E] hover:text-white text-[11px] font-bold transition shrink-0">
+                      🏷️ Gerar QR
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
     }
 
-    function confirmarReatribuicaoEEliminacao() {
-      const novoTecnicoId = document.getElementById('reassignSelect').value;
-      if (!novoTecnicoId) return;
-      executarEliminacao(tecnicoParaEliminarId, novoTecnicoId);
+    // =========================================================================
+    // VISTA 6: EQUIPAS & PESSOAL TÉCNICO
+    // =========================================================================
+    function renderTeamsView() {
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          ${state.personnel.map(p => `
+            <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-[#1B4D3E] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                ${p.name.split(' ').map(n => n[0]).slice(0,2).join('')}
+              </div>
+              <div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#E8F3EE] text-[#1B4D3E]">
+                  ${p.role === 'supervisor' ? 'Supervisor' : p.role === 'logistica' ? 'Logística' : 'Técnico Militar'}
+                </span>
+                <div class="font-bold text-sm text-slate-900 mt-1">${p.rank} ${p.name}</div>
+                <div class="text-xs text-slate-500">${p.unit || p.specialty}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
     }
 
-    function confirmarEliminacaoSemReatribuir() {
-      executarEliminacao(tecnicoParaEliminarId, null);
+    // =========================================================================
+    // VISTA 7: CONFIGURAÇÕES & REUNIÃO TÉCNICA
+    // =========================================================================
+    function renderConfigView(floors) {
+      return `
+        <div class="space-y-6">
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-bold text-sm text-slate-900">Configuração Dinâmica & Exportação (Validação Técnica)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Personalize pisos, salas e efetivo durante a reunião e guarde a configuração em JSON.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportConfigJson()" class="px-3.5 py-2 rounded-lg bg-[#1B4D3E] text-white text-xs font-bold">💾 Exportar JSON</button>
+              <label class="cursor-pointer px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+                📂 Importar JSON
+                <input type="file" accept=".json" onchange="importConfigJson(event)" class="hidden" />
+              </label>
+              <button onclick="resetDemoData()" class="px-3.5 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">↺ Repor Demo</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-4">
+              <h3 class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2">1. Unidade e Pisos</h3>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Designação do Comando / Unidade</label>
+                <input type="text" value="${state.unitName}" onchange="state.unitName=this.value; saveState();"
+                  class="w-full bg-[#F8FAFC] border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800" />
+              </div>
+              <div class="flex gap-2">
+                <input type="text" value="${ui.newFloorName}" oninput="ui.newFloorName=this.value" placeholder="Novo piso (ex.: Piso 2 - Camaratas)"
+                  class="flex-1 bg-[#F8FAFC] border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800" />
+                <button onclick="addFloor()" class="px-3.5 py-2 rounded-lg bg-[#1B4D3E] text-white text-xs font-bold">+ Piso</button>
+              </div>
+              <div class="pt-2 border-t border-slate-100 space-y-2">
+                <label class="block text-xs font-semibold text-slate-600">Adicionar Compartimento</label>
+                <select onchange="ui.newRoomFloorId=this.value" class="w-full bg-[#F8FAFC] border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800">
+                  ${floors.map(f => `<option value="${f.id}" ${ui.newRoomFloorId===f.id?'selected':''}>${f.name}</option>`).join('')}
+                </select>
+                <div class="flex gap-2">
+                  <input type="text" value="${ui.newRoomName}" oninput="ui.newRoomName=this.value" placeholder="Nome da sala..."
+                    class="flex-1 bg-[#F8FAFC] border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800" />
+                  <button onclick="addRoom()" class="px-3.5 py-2 rounded-lg bg-[#1B4D3E] text-white text-xs font-bold">+ Sala</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm space-y-4">
+              <h3 class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2">2. Especialidades e Efetivo Militar</h3>
+              <div class="flex gap-2">
+                <input type="text" value="${ui.newSpecialtyName}" oninput="ui.newSpecialtyName=this.value" placeholder="Nova especialidade..."
+                  class="flex-1 bg-[#F8FAFC] border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800" />
+                <button onclick="addSpecialty()" class="px-3.5 py-2 rounded-lg bg-[#1B4D3E] text-white text-xs font-bold">+ Área</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${state.specialties.map(s => `<span class="px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-slate-200 text-[11px] font-medium text-slate-700">${s}</span>`).join('')}
+              </div>
+              <div class="pt-2 border-t border-slate-100 space-y-2">
+                <label class="block text-xs font-semibold text-slate-600">Adicionar Militar</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <select onchange="ui.newPersonRole=this.value" class="bg-[#F8FAFC] border border-slate-300 rounded-lg px-2 py-2 text-xs text-slate-800">
+                    <option value="tecnico">Técnico</option>
+                    <option value="supervisor">Supervisor</option>
+                    <option value="logistica">Logística</option>
+                  </select>
+                  <input type="text" value="${ui.newPersonRank}" oninput="ui.newPersonRank=this.value" placeholder="Posto"
+                    class="bg-[#F8FAFC] border border-slate-300 rounded-lg px-2.5 py-2 text-xs text-slate-800" />
+                  <input type="text" value="${ui.newPersonName}" oninput="ui.newPersonName=this.value" placeholder="Nome"
+                    class="bg-[#F8FAFC] border border-slate-300 rounded-lg px-2.5 py-2 text-xs text-slate-800" />
+                </div>
+                <div class="flex gap-2">
+                  <input type="text" value="${ui.newPersonExtra}" oninput="ui.newPersonExtra=this.value" placeholder="Especialidade ou Secção"
+                    class="flex-1 bg-[#F8FAFC] border border-slate-300 rounded-lg px-2.5 py-2 text-xs text-slate-800" />
+                  <button onclick="addPerson()" class="px-3.5 py-2 rounded-lg bg-[#1B4D3E] text-white text-xs font-bold">+ Militar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
-    function executarEliminacao(idRemover, novoTecnicoId) {
-      if (!idRemover) return;
-      const tecRemovido = tecnicos.find(t => t.id === idRemover);
+    // =========================================================================
+    // MODAIS (DETALHES & QR CODE)
+    // =========================================================================
+    function renderTicketModal() {
+      const t = state.tickets.find(x => x.id === ui.selectedTicketModal);
+      if (!t) return '';
+      const floor = getFloorById(t.floorId);
 
-      // Atualizar tarefas não terminadas
-      tarefas = tarefas.map(tar => {
-        if (tar.tecnicoId === idRemover && tar.estado !== 'Concluída') {
-          return {
-            ...tar,
-            tecnicoId: novoTecnicoId || null,
-            estado: novoTecnicoId ? tar.estado : 'Pendente'
-          };
-        }
-        return tar;
-      });
+      return `
+        <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-sm font-bold text-[#1B4D3E]">${t.id}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getStatusBadge(t.status)}">${t.status}</span>
+                </div>
+                <h2 class="font-bold text-lg text-slate-900 mt-1">${t.title}</h2>
+              </div>
+              <button onclick="ui.selectedTicketModal=null; render();" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+            </div>
 
-      // Remover o técnico
-      tecnicos = tecnicos.filter(t => t.id !== idRemover);
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-[#F8FAFC] p-4 rounded-xl border border-slate-200/80">
+              <div><span class="text-slate-400">Localização:</span> <strong class="text-slate-800 block mt-0.5">${floor.name} — ${t.room}</strong></div>
+              <div><span class="text-slate-400">Especialidade:</span> <strong class="text-slate-800 block mt-0.5">${t.specialty}</strong></div>
+              <div><span class="text-slate-400">Participado por:</span> <strong class="text-slate-800 block mt-0.5">${t.reportedBy} (${t.createdAt})</strong></div>
+              <div><span class="text-slate-400">Técnico Responsável:</span> <strong class="text-[#1B4D3E] block mt-0.5">${t.assignedTo || 'Não atribuído'}</strong></div>
+            </div>
 
-      guardarDados();
-      fecharModal('modalAvisoEliminacao');
-      fecharModal('modalConfirmarEliminacaoSimples');
-      renderizarTudo();
+            <div class="text-xs space-y-1">
+              <span class="text-slate-500 font-semibold">Descrição da Ocorrência:</span>
+              <p class="text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">${t.description}</p>
+            </div>
 
-      if (tecRemovido) {
-        if (novoTecnicoId) {
-          const destino = tecnicos.find(t => t.id === novoTecnicoId);
-          mostrarToast(`${tecRemovido.posto} ${tecRemovido.nome} eliminado. Tarefas reatribuídas a ${destino.posto} ${destino.nome}.`);
-        } else {
-          mostrarToast(`${tecRemovido.posto} ${tecRemovido.nome} eliminado da equipa.`);
-        }
-      }
-      tecnicoParaEliminarId = null;
+            ${t.photoBefore ? `
+              <div>
+                <span class="text-xs text-slate-500 font-semibold block mb-1">Fotografia (Antes):</span>
+                <img src="${t.photoBefore}" class="max-h-48 rounded-xl border border-slate-200" />
+              </div>
+            ` : ''}
+
+            ${state.activeRole === 'tecnico' && ['Atribuída', 'Em Curso'].includes(t.status) ? `
+              <div class="bg-[#F2F8F5] border border-[#1B4D3E]/30 rounded-xl p-4 space-y-3">
+                <h3 class="font-bold text-sm text-[#1B4D3E]">Registo de Execução Técnica</h3>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Trabalhos Efetuados *</label>
+                  <textarea rows="2" oninput="ui.techNotesInput=this.value" placeholder="Descreva a reparação realizada..."
+                    class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800">${ui.techNotesInput}</textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Material Aplicado</label>
+                    <input type="text" oninput="ui.techMaterialsInput=this.value" placeholder="Ex.: 2x Lâmpadas LED..."
+                      class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tempo Dispendido</label>
+                    <input type="text" oninput="ui.techTimeInput=this.value" placeholder="Ex.: 45m"
+                      class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-800" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Fotografia de Conclusão (Depois)</label>
+                  <input type="file" accept="image/*" onchange="handleImageUpload(event, 'techPhotoAfter')" class="text-xs text-slate-600" />
+                </div>
+                <button onclick="completeTechWork('${t.id}')"
+                  class="w-full py-2.5 rounded-xl bg-[#1B4D3E] hover:bg-[#143D30] text-white font-bold text-xs">
+                  Submeter Conclusão para Validação
+                </button>
+              </div>
+            ` : ''}
+
+            ${t.techNotes ? `
+              <div class="bg-[#F2F8F5] border border-[#1B4D3E]/20 rounded-xl p-4 text-xs space-y-1.5">
+                <div class="font-bold text-[#1B4D3E]">Relatório da Intervenção Técnica</div>
+                <p class="text-slate-700">${t.techNotes}</p>
+                <div class="flex gap-4 text-slate-600 pt-1">
+                  <span>📦 Material: <strong>${t.materialsUsed}</strong></span>
+                  <span>⏱️ Duração: <strong>${t.timeSpent}</strong></span>
+                </div>
+                ${t.photoAfter ? `<img src="${t.photoAfter}" class="max-h-44 rounded-lg border border-slate-200 mt-2" />` : ''}
+              </div>
+            ` : ''}
+
+            ${state.activeRole === 'supervisor' && t.status === 'Aguardar Validação' ? `
+              <div class="bg-purple-50 border border-purple-200 rounded-xl p-4 space-y-3">
+                <h3 class="font-bold text-sm text-purple-900">Dupla Validação no Local (Supervisor)</h3>
+                <p class="text-xs text-purple-800">Confirma que a avaria ficou devidamente reparada e o espaço operacional?</p>
+                <div class="flex gap-3">
+                  <button onclick="validateTicketClosure('${t.id}', true)"
+                    class="flex-1 py-2 rounded-lg bg-[#1B4D3E] text-white font-bold text-xs">
+                    ✅ Confirmar e Encerrar
+                  </button>
+                  <button onclick="validateTicketClosure('${t.id}', false)"
+                    class="flex-1 py-2 rounded-lg bg-rose-600 text-white font-bold text-xs">
+                    ❌ Reabrir (Anomalia Persiste)
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Trilho de Auditoria</h4>
+              <div class="space-y-1.5 border-l-2 border-slate-200 pl-3">
+                ${t.history.map(h => `
+                  <div class="text-xs">
+                    <span class="font-mono text-[11px] text-slate-400">${h.at}</span> —
+                    <strong class="text-slate-800">${h.by}:</strong>
+                    <span class="text-slate-600">${h.action}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
-    // --- Gestão Rápida de Tarefas ---
-    function abrirModalNovaTarefa() {
-      const sel = document.getElementById('tarefaTecnicoId');
-      sel.innerHTML = `<option value="">-- Por atribuir --</option>` +
-        tecnicos.map(t => `<option value="${t.id}">${t.posto} ${t.nome}</option>`).join('');
-      document.getElementById('tarefaTitulo').value = '';
-      document.getElementById('modalNovaTarefa').classList.add('open');
+    function renderQrModal() {
+      const code = encodeURIComponent(`SIGMA|${ui.qrModalRoom}`);
+      return `
+        <div class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+          <div class="bg-white text-slate-900 rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+            <div class="border-2 border-[#1B4D3E] rounded-xl p-4 space-y-3">
+              <div class="text-xs font-extrabold uppercase tracking-widest text-[#1B4D3E]">SIGMA • MANUTENÇÃO</div>
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${code}" alt="QR Code" class="mx-auto w-40 h-40" />
+              <div class="font-bold text-sm text-slate-900">${ui.qrModalRoom}</div>
+              <div class="text-[11px] text-slate-500">Leitura exclusiva para Supervisores e Técnicos</div>
+            </div>
+            <div class="flex gap-2 no-print">
+              <button onclick="window.print()" class="flex-1 py-2 rounded-lg bg-[#1B4D3E] text-white text-xs font-bold">🖨️ Imprimir Etiqueta</button>
+              <button onclick="ui.qrModalRoom=null; render();" class="flex-1 py-2 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold">Fechar</button>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
-    function criarNovaTarefa(event) {
-      event.preventDefault();
-      const titulo = document.getElementById('tarefaTitulo').value.trim();
-      const tecnicoId = document.getElementById('tarefaTecnicoId').value || null;
-      const estado = document.getElementById('tarefaEstado').value;
-      const codigo = 'OT-2026-' + String(Math.floor(100 + Math.random() * 900));
-
-      tarefas.unshift({ id: codigo, titulo, tecnicoId, estado });
-      guardarDados();
-      fecharModal('modalNovaTarefa');
-      renderizarTudo();
-      mostrarToast(`Ordem ${codigo} criada.`);
+    function render() {
+      const root = document.getElementById('app');
+      root.innerHTML = IS_MONITOR_MODE ? renderMonitorView() : renderMainApp();
     }
 
-    function marcarTarefaConcluida(id) {
-      tarefas = tarefas.map(t => t.id === id ? { ...t, estado: 'Concluída' } : t);
-      guardarDados();
-      renderizarTudo();
-      mostrarToast(`Tarefa ${id} marcada como concluída.`);
-    }
-
-    function fecharModal(modalId) {
-      document.getElementById(modalId).classList.remove('open');
-    }
-
-    function mostrarToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 3600);
-    }
-
-    carregarDados();
-    renderizarTudo();
+    render();
   </script>
 </body>
 </html>
